@@ -10,10 +10,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Large model checkpoints & caches (reproducible via training scripts)
+# Large model checkpoints, caches & recorded video binaries
 outputs/checkpoints/
 outputs/cache/
 outputs/logs/
+outputs/demo_frames/
+outputs/*.mp4
 .tmp/
 
 # OS & IDE
