@@ -1,4 +1,4 @@
-"""Generate 300-DPI publication figures (PNG + SVG) from real experimental JSON outputs."""
+"""Generate 300-DPI publication figures (PNG + SVG) from verified, leak-free experimental JSON outputs."""
 
 from __future__ import annotations
 
@@ -31,147 +31,190 @@ def save_fig(fig: plt.Figure, stem: str) -> None:
 
 def plot_fig1_architecture() -> None:
     """Figure 1: Overall 5-Module Hybrid KGQA Architecture Diagram."""
-    fig, ax = plt.subplots(figsize=(12, 5.2))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 5.2)
+    fig, ax = plt.subplots(figsize=(12.4, 5.4))
+    ax.set_xlim(0, 12.4)
+    ax.set_ylim(0, 5.4)
     ax.axis("off")
 
     boxes = [
-        (0.3, 2.8, 2.0, 1.7, "#eff6ff", "#1d4ed8", "① LLM 语义规划\n& 双通道链接", "自然语言 → 1~4跳关系\n实体词法 + 语义链接\n(严禁直接输出答案)"),
-        (2.65, 2.8, 2.1, 1.7, "#f0fdf4", "#059669", "② 小样本特征校准", "LFCU 动态通道仿射\nSigned-Tukey 幂变换\nTop-K 基类统计矩转移"),
-        (5.1, 2.8, 2.1, 1.7, "#fefce8", "#ca8a04", "③ 混合多跳搜索内核", "BFS/A*/MCTS/Hybrid\n非饱和帕累托 GA 优化\n符号规则 + 路径分类器"),
-        (7.55, 2.8, 2.0, 1.7, "#fdf2f8", "#be185d", "④ 对比式重排滤噪", "BGE-zh 双编码检索\nBGE-reranker 难负重排\n阈值 τ 滤除噪声摘要"),
-        (9.9, 2.8, 1.85, 1.7, "#fef2f2", "#dc2626", "⑤ NLI 校验与拒答", "Erlangshen 双头 NLI\n逐句核验与自修正\n低置信保守拒答门控"),
+        (0.25, 2.9, 2.08, 1.85, "#eff6ff", "#1d4ed8", "① LLM 语义规划\n& 双通道链接", "自然语言 → 1~4 跳计划\n词法精确 + 校准语义链接\n(严禁越权直接作答)"),
+        (2.70, 2.9, 2.15, 1.85, "#f0fdf4", "#059669", "② 小样本特征校准", "有界残差 LFCU + 锚点\nSigned-Tukey 双向幂变换\nTop-K 矩转移 & 协方差采样"),
+        (5.22, 2.9, 2.15, 1.85, "#fefce8", "#ca8a04", "③ 混合多跳搜索内核", "BFS/A*/MCTS/Hybrid\n非饱和帕累托 GA 优化\n软硬规则 + 路径分类器"),
+        (7.74, 2.9, 2.12, 1.85, "#fdf2f8", "#be185d", "④ 对比式重排滤噪", "BGE-zh 检索 + 图谱联动\nBGE-reranker 难负微调\n阈值 τ 滤噪 & 拒答门控"),
+        (10.22, 2.9, 1.92, 1.85, "#fef2f2", "#dc2626", "⑤ NLI 校验与修正", "Erlangshen 双头 NLI\n原子句逐句事实核验\n增益门控 Δ≥0.03 自修正"),
     ]
     for x, y, w, h, fc, ec, title, body in boxes:
         rect = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.14", facecolor=fc, edgecolor=ec, linewidth=1.8)
         ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 0.35, title, ha="center", va="top", fontsize=9.8, fontweight="bold", color=ec)
-        ax.text(x + w / 2, y + 0.18, body, ha="center", va="bottom", fontsize=8.2, color="#1e293b", linespacing=1.45)
+        ax.text(x + w / 2, y + h - 0.25, title, ha="center", va="top", fontsize=9.6, fontweight="bold", color=ec)
+        ax.text(x + w / 2, y + 0.16, body, ha="center", va="bottom", fontsize=8.0, color="#1e293b", linespacing=1.45)
 
-    for x0, x1 in [(2.32, 2.62), (4.77, 5.07), (7.22, 7.52), (9.57, 9.87)]:
-        ax.annotate("", xy=(x1, 3.65), xytext=(x0, 3.65), arrowprops=dict(arrowstyle="->", lw=2.0, color="#334155"))
+    for x0, x1 in [(2.38, 2.64), (4.90, 5.16), (7.42, 7.68), (9.91, 10.16)]:
+        ax.annotate("", xy=(x1, 3.82), xytext=(x0, 3.82), arrowprops=dict(arrowstyle="->", lw=2.0, color="#334155"))
 
-    # Bottom layer: Unified KG & FastAPI Platform
     bottom_boxes = [
         (
-            0.3,
-            0.4,
-            5.5,
-            1.65,
+            0.25,
+            0.38,
+            5.75,
+            1.78,
             "#f8fafc",
             "#475569",
             "统一学术知识图谱与论文证据底座 (KG-Evidence-Unified)",
-            "10,597 实体 · 57,597 三元组 · 12 类关系 · 3,000 篇论文证据\n"
-            "Dataset-A(多跳700题) · Dataset-B(含噪/不可答1,100题)\n"
-            "Dataset-C(端到端自由问答40题，严格实体/论文ID防泄露)",
+            "10,597 实体 · 57,597 三元组 · 12 类关系 · 3,000 篇论文逐字证据\n"
+            "Dataset-A(多跳700题 + 36类不相交小样本集) · Dataset-B(含噪/不可答1,100题)\n"
+            "Dataset-C(端到端自由问答40题，训练/验证/测试零实体与论文ID泄露)",
         ),
         (
-            6.15,
-            0.4,
-            5.6,
-            1.65,
+            6.35,
+            0.38,
+            5.80,
+            1.78,
             "#eef2ff",
             "#4338ca",
-            "FastAPI 后台 + 轻量交互式 Web 前端（四视图实时消融）",
-            "REST API (/api/qa/ask, /api/search/compare, /api/calibration)\n"
-            "交互式搜索树 · 实时模块消融开关 · 分布漂移 PCA 诊断\n"
-            "对比重排滤噪卡片 · NLI 逐句核验与幻觉自修正 Diff 面板",
+            "FastAPI 后台 + 零 CDN 交互式 Web 前端（四视图实时消融）",
+            "6 组 /api/* 业务接口 + 1 入口视图 (/api/qa/ask, /api/search/compare 等)\n"
+            "ECharts 交互式搜索树 · 实时模块开关 · 小样本 PCA 漂移诊断看板\n"
+            "对比重排滤噪卡片 · NLI 逐句核验与幻觉自修正 Diff 追踪面板",
         ),
     ]
     for x, y, w, h, fc, ec, title, body in bottom_boxes:
         rect = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.14", facecolor=fc, edgecolor=ec, linewidth=1.6)
         ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 0.24, title, ha="center", va="top", fontsize=9.6, fontweight="bold", color=ec)
+        ax.text(x + w / 2, y + h - 0.22, title, ha="center", va="top", fontsize=9.5, fontweight="bold", color=ec)
         ax.text(x + w / 2, y + 0.16, body, ha="center", va="bottom", fontsize=7.9, color="#334155", linespacing=1.45)
 
-    ax.annotate("", xy=(3.05, 2.72), xytext=(3.05, 2.08), arrowprops=dict(arrowstyle="<->", lw=1.6, color="#64748b", ls="--"))
-    ax.annotate("", xy=(8.95, 2.72), xytext=(8.95, 2.08), arrowprops=dict(arrowstyle="<->", lw=1.6, color="#64748b", ls="--"))
+    ax.annotate("", xy=(3.12, 2.82), xytext=(3.12, 2.22), arrowprops=dict(arrowstyle="<->", lw=1.6, color="#64748b", ls="--"))
+    ax.annotate("", xy=(9.25, 2.82), xytext=(9.25, 2.22), arrowprops=dict(arrowstyle="<->", lw=1.6, color="#64748b", ls="--"))
     ax.set_title("图 1  面向知识图谱多跳推理的混合搜索、特征校准与幻觉抑制总体架构", fontsize=12.5, fontweight="bold", pad=6)
     save_fig(fig, "fig1_architecture")
 
 
 def plot_fig2_search_ga() -> None:
+    """Figure 2: Exp 1 Stress Noisy-Open Multi-Budget Hits@1 & Efficiency vs Macro-F1 Trade-off."""
     p = resolve_path("outputs/exp1_search_ga.json")
     if not p.exists():
         return
     data = json.loads(p.read_text(encoding="utf-8"))
-    b100 = data["test_by_budget"]["100"]
+    stress = data.get("stress_noisy_open_test", data)
+    b100 = stress["test_by_budget"]["100"]
     engines = list(b100.keys())
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8))
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.0))
 
-    # Left: Multi-budget accuracy curves
-    budgets = [int(b) for b in data["test_by_budget"].keys()]
-    for ename in ["BFS", "Manual-A*", "Legacy-GA-A*", "Improved-GA-A*", "MCTS", "Hybrid-A*"]:
-        if ename not in b100:
-            continue
-        ys = [data["test_by_budget"][str(b)][ename]["accuracy_mean"] * 100 for b in budgets]
-        axes[0].plot(budgets, ys, marker="o", linewidth=2.1, label=ename)
-    axes[0].set_title("(a) 多预算下各搜索内核测试集准确率对比", fontsize=11, fontweight="bold")
+    # (a) Stress Noisy-Open Multi-budget Hits@1 curves
+    budgets = sorted(int(b) for b in stress["test_by_budget"].keys())
+    styles = {
+        "BFS": ("#64748b", "--", "o"),
+        "Manual-A*": ("#f59e0b", "-.", "s"),
+        "Legacy-GA-A*": ("#8b5cf6", ":", "^"),
+        "Improved-GA-A*": ("#0ea5e9", "-", "v"),
+        "Hybrid-A*": ("#1d4ed8", "-", "D"),
+        "MCTS": ("#10b981", "--", "P"),
+        "Hybrid-MCTS": ("#dc2626", "-", "*"),
+    }
+    for ename in engines:
+        color, ls, mk = styles.get(ename, ("#334155", "-", "o"))
+        ys = [stress["test_by_budget"][str(b)][ename]["accuracy_mean"] * 100 for b in budgets]
+        axes[0].plot(budgets, ys, marker=mk, linestyle=ls, color=color, linewidth=2.1, markersize=6.5, label=ename)
+    axes[0].set_title("(a) 开放干扰关系压力测试：多预算 Hits@1 准确率曲线", fontsize=10.8, fontweight="bold")
     axes[0].set_xlabel("节点扩展预算 (Budget)")
-    axes[0].set_ylabel("准确率 (%)")
-    axes[0].grid(True, linestyle="--", alpha=0.45)
-    axes[0].legend(fontsize=8.5, loc="lower right")
+    axes[0].set_ylabel("Hits@1 准确率 (%)")
+    axes[0].set_xticks(budgets)
+    axes[0].set_ylim(35, 103)
+    axes[0].grid(True, linestyle="--", alpha=0.4)
+    axes[0].legend(fontsize=8.2, loc="lower right", ncol=2, frameon=True)
 
-    # Right: Dual-axis bar + line showing Mean Expanded Nodes vs Answer Coverage (%) @ B=100
+    # (b) Stress @ B=100: Mean Expanded Nodes (bar) vs Macro-F1 (line)
     x = np.arange(len(engines))
     exps = [b100[e]["mean_expanded"] for e in engines]
-    covs = [b100[e]["answer_coverage"] * 100 for e in engines]
-    bars = axes[1].bar(x, exps, width=0.52, color="#2563eb", alpha=0.88, label="平均扩展节点（越低越优）")
+    f1s = [b100[e]["macro_f1_mean"] * 100 for e in engines]
+    bar_colors = ["#94a3b8", "#f59e0b", "#8b5cf6", "#0ea5e9", "#10b981", "#1d4ed8", "#dc2626"]
+    bars = axes[1].bar(x, exps, width=0.50, color=bar_colors[: len(engines)], alpha=0.86, label="平均扩展节点数（越低越优）")
     for bar in bars:
         h = bar.get_height()
-        axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.35, f"{h:.2f}", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
+        axes[1].text(bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.2f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#1e293b")
     axes[1].set_xticks(x)
-    axes[1].set_xticklabels(engines, rotation=22, ha="right", fontsize=8.5)
-    axes[1].set_ylabel("平均扩展节点数", color="#1d4ed8")
-    axes[1].set_ylim(0, max(exps) * 1.22)
-    axes[1].grid(axis="y", linestyle="--", alpha=0.4)
+    axes[1].set_xticklabels(engines, rotation=24, ha="right", fontsize=8.5)
+    axes[1].set_ylabel("平均扩展节点数", color="#1e3a8a")
+    axes[1].set_ylim(0, max(exps) * 1.24)
+    axes[1].grid(axis="y", linestyle="--", alpha=0.38)
 
     ax2 = axes[1].twinx()
-    ax2.plot(x, covs, color="#059669", marker="D", linewidth=2.2, label="终点答案覆盖率 (%)")
-    for xi, cv in zip(x, covs):
-        ax2.text(xi, cv + 2.0, f"{cv:.1f}%", ha="center", va="bottom", fontsize=7.8, color="#047857")
-    ax2.set_ylabel("答案覆盖率 (%)", color="#059669")
-    ax2.set_ylim(45, 108)
-    axes[1].set_title("(b) 扩展效率与答案覆盖率权衡 (Budget=100)", fontsize=11, fontweight="bold")
+    ax2.plot(x, f1s, color="#047857", marker="D", linewidth=2.2, markersize=6, label="多答案 Macro-F1 (%)")
+    for xi, fv in zip(x, f1s):
+        offset = 3.2 if xi != 0 else 4.0
+        ax2.text(xi, fv + offset, f"{fv:.1f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#047857")
+    ax2.set_ylabel("多答案 Macro-F1 (%)", color="#047857")
+    ax2.set_ylim(40, 92)
+    axes[1].set_title("(b) 压力测试扩展代价与 Macro-F1 权衡 (Budget=100)", fontsize=10.8, fontweight="bold")
 
     h1, l1 = axes[1].get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    axes[1].legend(h1 + h2, l1 + l2, loc="upper center", fontsize=8.2, frameon=True)
+    axes[1].legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.2, frameon=True)
 
-    fig.suptitle("图 2  实验一：六内核多跳搜索与改进非饱和 GA 性能对比", fontsize=12.5, fontweight="bold", y=1.02)
+    fig.suptitle("图 2  实验一：六内核多跳搜索与改进非饱和 GA 在开放压力测试下的性能对比", fontsize=12.2, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig2_search_ga_pareto")
 
 
 def plot_fig3_calibration() -> None:
+    """Figure 3: Exp 2 36-Class Few-Shot Calibration Ablation (with CI & p-value) + Honest PCA Diagnostics."""
     p = resolve_path("outputs/exp2_calibration.json")
     if not p.exists():
         return
     data = json.loads(p.read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.5))
+    fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.9), gridspec_kw={"width_ratios": [1.55, 1.0, 1.0]})
 
-    # (a) 1-shot & 5-shot episodic ablation
+    # (a) 8-variant 1-shot & 5-shot episodic ablation with 95% CI error bars
     abl = data["episodic_ablation"]
-    labels = ["Raw\nBGE", "ReLU-\nTukey", "Signed-\nTukey", "+Top-K\nDC", "LFCU+\nCORAL", "Full\nDual"]
+    short_map = {
+        "Raw BGE (No Calibration)": "Raw\nBGE",
+        "+ ReLU-Tukey (HW4 CNN Baseline)": "ReLU-\nTukey",
+        "+ Signed-Tukey (Bidirectional)": "Signed-\nTukey",
+        "+ Signed-Tukey + Top-K Proto-DC": "+Proto\nDC",
+        "+ Signed-Tukey + Gaussian Cov-DC (Yang et al.)": "+Gauss\nCov-DC",
+        "+ LFCU + CORAL-lite (Train-only)": "LFCU+\nCORAL",
+        "Full Dual-Stage (LFCU + Signed-Tukey + Proto-DC)": "Full\nProto",
+        "Full Dual-Stage + Gaussian Cov-DC": "Full\nGauss",
+    }
     keys = list(abl.keys())
+    labels = [short_map.get(k, k[:12]) for k in keys]
     x = np.arange(len(keys))
-    w = 0.36
+    w = 0.37
     y1 = [abl[k]["1_shot_acc"] * 100 for k in keys]
+    e1 = [abl[k]["1_shot_ci95"] * 100 for k in keys]
     y5 = [abl[k]["5_shot_acc"] * 100 for k in keys]
-    axes[0].bar(x - w / 2, y1, width=w, label="1-shot", color="#2563eb")
-    axes[0].bar(x + w / 2, y5, width=w, label="5-shot", color="#10b981")
+    e5 = [abl[k]["5_shot_ci95"] * 100 for k in keys]
+
+    axes[0].bar(x - w / 2, y1, width=w, yerr=e1, capsize=2.5, error_kw={"lw": 1.0}, label="1-shot (±95% CI)", color="#2563eb", alpha=0.9)
+    axes[0].bar(x + w / 2, y5, width=w, yerr=e5, capsize=2.5, error_kw={"lw": 1.0}, label="5-shot (±95% CI)", color="#10b981", alpha=0.9)
+    for xi, v1, v5 in zip(x, y1, y5):
+        axes[0].text(xi - w / 2, v1 + 2.2, f"{v1:.1f}", ha="center", va="bottom", fontsize=7.0, color="#1d4ed8", fontweight="bold")
+        axes[0].text(xi + w / 2, v5 + 2.0, f"{v5:.1f}", ha="center", va="bottom", fontsize=7.0, color="#047857", fontweight="bold")
+
+    sig = data.get("significance_tests", {}).get("full_proto_vs_raw_bge", {}).get("1_shot", {})
+    if sig:
+        axes[0].annotate(
+            f"1-shot Δ=+{sig['delta_mean']*100:.2f}%\n(Wilcoxon p={sig['wilcoxon_p_value']:.2e})",
+            xy=(6 - w / 2, y1[6] + 4.6),
+            xytext=(1.1, 89.2),
+            fontsize=7.9,
+            fontweight="bold",
+            color="#b91c1c",
+            bbox=dict(boxstyle="round,pad=0.28", fc="#fef2f2", ec="#fca5a5"),
+            arrowprops=dict(arrowstyle="->", color="#b91c1c", lw=1.2, connectionstyle="arc3,rad=-0.18"),
+        )
     axes[0].set_xticks(x)
-    axes[0].set_xticklabels(labels[: len(keys)], fontsize=8.2)
-    axes[0].set_ylabel("准确率 (%)")
-    axes[0].set_ylim(0, 95)
-    axes[0].set_title("(a) 小样本特征校准模块消融", fontsize=10.5, fontweight="bold")
-    axes[0].legend(fontsize=8.5, loc="upper left", ncol=2)
+    axes[0].set_xticklabels(labels, fontsize=8.0)
+    axes[0].set_ylabel("5-way 200-Episode 准确率 (%)")
+    axes[0].set_ylim(45, 99)
+    axes[0].set_title("(a) 36 类不相交小样本消融（19 基类 / 17 新类）", fontsize=10.2, fontweight="bold")
+    axes[0].legend(fontsize=8.0, loc="lower right", ncol=2, frameon=True)
     axes[0].grid(axis="y", linestyle="--", alpha=0.4)
 
-    # (b) Raw PCA scatter
+    # (b) & (c) Honest Raw vs Calibrated PCA scatter
     raw_xy = np.array(data["pca_visualization"]["raw_xy"])
     cal_xy = np.array(data["pca_visualization"]["cal_xy"])
     vis_labels = data["pca_visualization"]["labels"]
@@ -179,56 +222,77 @@ def plot_fig3_calibration() -> None:
     cmap = plt.cm.tab10(np.linspace(0, 1, max(2, len(uniq))))
     for idx, cname in enumerate(uniq):
         mask = np.array([l == cname for l in vis_labels])
-        axes[1].scatter(raw_xy[mask, 0], raw_xy[mask, 1], s=14, alpha=0.75, color=cmap[idx], label=cname.replace("paper_", "").replace("ent_", ""))
-        axes[2].scatter(cal_xy[mask, 0], cal_xy[mask, 1], s=14, alpha=0.75, color=cmap[idx])
+        axes[1].scatter(raw_xy[mask, 0], raw_xy[mask, 1], s=14, alpha=0.72, color=cmap[idx])
+        axes[2].scatter(cal_xy[mask, 0], cal_xy[mask, 1], s=14, alpha=0.72, color=cmap[idx])
 
     dr = data["drift_diagnostics"]
-    axes[1].set_title(f"(b) 校准前分布 (base_dist={dr['raw']['base_dist_l2']})", fontsize=10.5, fontweight="bold")
-    axes[2].set_title(f"(c) 校准后分布 (base_dist={dr['calibrated']['base_dist_l2']}, -{dr['base_dist_reduction_pct']}%)", fontsize=10.5, fontweight="bold")
+    axes[1].set_title(
+        f"(b) 校准前 PCA 分布\nFisher={dr['raw']['fisher_ratio']:.3f}, |Skew|={dr['raw']['mean_abs_skewness']:.3f}",
+        fontsize=9.6,
+        fontweight="bold",
+    )
+    axes[2].set_title(
+        f"(c) 校准后 PCA 分布 (blend=0.05)\nFisher={dr['calibrated']['fisher_ratio']:.3f} (+{dr['fisher_gain_pct']:.1f}%), |Skew|={dr['calibrated']['mean_abs_skewness']:.3f}",
+        fontsize=9.6,
+        fontweight="bold",
+    )
     axes[1].grid(True, linestyle="--", alpha=0.35)
     axes[2].grid(True, linestyle="--", alpha=0.35)
 
-    fig.suptitle("图 3  实验二：小样本特征分布校准消融与漂移诊断可视化", fontsize=12.5, fontweight="bold", y=1.02)
+    fig.suptitle("图 3  实验二：小样本特征分布校准消融、统计显著性与流形诊断可视化", fontsize=12.2, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig3_calibration_drift")
 
 
 def plot_fig4_hallucination() -> None:
+    """Figure 4: Exp 3 6-Method Comparison under 30% Hard-Distractor Top-Slot Noise."""
     p = resolve_path("outputs/exp3_4_hallucination.json")
     if not p.exists():
         return
     data = json.loads(p.read_text(encoding="utf-8"))
     e3 = data["exp3_main_comparison"]
     names = list(e3.keys())
-    short = ["Native\nLLM", "Vanilla\nRAG", "KG+\nDirect", "KG+Calib+\nReranker", "KGQA-Hybrid\nFull"]
+    short_map = {
+        "Native LLM": "Native\nLLM",
+        "Vanilla Dense RAG": "Vanilla\nDense RAG",
+        "KG-Search + Direct Gen": "KG-Search\n+ Direct",
+        "KG + Calib + Zero-Shot Reranker": "KG + Zero-Shot\nReranker",
+        "KG + Calib + Reranker (w/o Verifier)": "KG + FT-Reranker\n(w/o Verifier)",
+        "KGQA-Hybrid Full (+ NLI Verifier)": "KGQA-Hybrid\nFull (+NLI)",
+    }
+    short = [short_map.get(n, n[:16]) for n in names]
 
-    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    fig, ax = plt.subplots(figsize=(12.2, 5.0))
     x = np.arange(len(names))
-    w = 0.25
+    w = 0.20
     acc = [e3[n]["overall_accuracy"] * 100 for n in names]
     hal = [e3[n]["hallucination_rate"] * 100 for n in names]
-    abst = [e3[n]["abstention_accuracy"] * 100 for n in names]
+    af1 = [e3[n]["abstention_f1"] * 100 for n in names]
+    nrej = [e3[n]["noise_rejection_rate"] * 100 for n in names]
 
-    b1 = ax.bar(x - w, acc, width=w, label="综合准确率 (%)", color="#1d4ed8")
-    b2 = ax.bar(x, hal, width=w, label="幻觉率 (% ↓)", color="#dc2626")
-    b3 = ax.bar(x + w, abst, width=w, label="不可答正确拒答率 (%)", color="#059669")
-    for bars in (b1, b2, b3):
+    b1 = ax.bar(x - 1.5 * w, acc, width=w, label="综合准确率 (%)", color="#1d4ed8")
+    b2 = ax.bar(x - 0.5 * w, hal, width=w, label="幻觉率 (% ↓)", color="#dc2626")
+    b3 = ax.bar(x + 0.5 * w, af1, width=w, label="拒答 F1 (%)", color="#059669")
+    b4 = ax.bar(x + 1.5 * w, nrej, width=w, label="噪声滤除率 (%)", color="#f59e0b")
+
+    for bars in (b1, b2, b3, b4):
         for bar in bars:
             h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.1f}", ha="center", va="bottom", fontsize=8)
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 1.3, f"{h:.1f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
 
     ax.set_xticks(x)
-    ax.set_xticklabels(short[: len(names)], fontsize=9.5)
-    ax.set_ylim(0, 120)
+    ax.set_xticklabels(short, fontsize=9.0)
+    ax.set_ylim(0, 118)
     ax.set_ylabel("百分比 (%)")
-    ax.set_title("图 4  实验三：30% 噪声干扰下五种框架准确率、幻觉率与拒答率对比", fontsize=12, fontweight="bold")
-    ax.legend(loc="upper left", ncol=3, fontsize=9)
+    ax.set_title("图 4  实验三：30% 顶部强干扰噪声下六种框架（含零样本/微调重排）综合指标对比", fontsize=12.0, fontweight="bold")
+    ax.legend(loc="upper left", ncol=4, fontsize=8.8, frameon=True)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     fig.tight_layout()
     save_fig(fig, "fig4_hallucination_comparison")
 
 
 def plot_fig5_sensitivity() -> None:
+    """Figure 5: Exp 4A Hard-Distractor Noise Degradation (R@1 & Accuracy) + Exp 4B Threshold Sweep."""
     p = resolve_path("outputs/exp3_4_hallucination.json")
     if not p.exists():
         return
@@ -236,93 +300,138 @@ def plot_fig5_sensitivity() -> None:
     ns = data["exp4_noise_sweep"]
     ts = data["exp4_threshold_sweep"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.6))
+    fig, axes = plt.subplots(1, 3, figsize=(15.2, 4.7))
 
-    # (a) Noise robustness
     n_labels = list(ns.keys())
     m_names = list(ns[n_labels[0]].keys())
-    for mn in m_names:
+    short_lbl = {
+        "Vanilla Dense RAG": "Vanilla Dense RAG",
+        "KG-Search + Direct Gen": "KG + Direct Gen",
+        "KG + Calib + Zero-Shot Reranker": "KG + Zero-Shot Rerank",
+        "KG + Calib + Reranker (w/o Verifier)": "KG + FT Rerank (w/o Ver)",
+        "KGQA-Hybrid Full (+ NLI Verifier)": "KGQA-Hybrid Full",
+    }
+    colors = ["#64748b", "#f59e0b", "#8b5cf6", "#059669", "#1d4ed8"]
+    markers = ["o", "s", "^", "D", "*"]
+
+    # (a) Noise impact on R@1 (%)
+    for idx, mn in enumerate(m_names):
+        r1s = [ns[nl][mn]["R@1"] * 100 for nl in n_labels]
+        axes[0].plot(n_labels, r1s, marker=markers[idx % len(markers)], color=colors[idx % len(colors)], linewidth=2.1, label=short_lbl.get(mn, mn))
+    axes[0].set_title("(a) 强干扰噪声对 Top-1 召回 (R@1) 冲击", fontsize=10.3, fontweight="bold")
+    axes[0].set_xlabel("顶部注入强干扰噪声比例")
+    axes[0].set_ylabel("Top-1 召回率 R@1 (%)")
+    axes[0].set_ylim(32, 106)
+    axes[0].grid(True, linestyle="--", alpha=0.4)
+    axes[0].legend(fontsize=7.6, loc="lower left", frameon=True)
+
+    # (b) Noise impact on Overall Accuracy (%)
+    for idx, mn in enumerate(m_names):
         accs = [ns[nl][mn]["overall_accuracy"] * 100 for nl in n_labels]
-        axes[0].plot(n_labels, accs, marker="s", linewidth=2.2, label=mn)
-    axes[0].set_title("(a) 不同噪声比例下综合准确率退化趋势", fontsize=11, fontweight="bold")
-    axes[0].set_xlabel("干扰噪声文档比例")
-    axes[0].set_ylabel("综合准确率 (%)")
-    axes[0].grid(True, linestyle="--", alpha=0.45)
-    axes[0].legend(fontsize=8.2)
+        axes[1].plot(n_labels, accs, marker=markers[idx % len(markers)], color=colors[idx % len(colors)], linewidth=2.1, label=short_lbl.get(mn, mn))
+    axes[1].set_title("(b) 不同强干扰噪声比例下综合准确率退化", fontsize=10.3, fontweight="bold")
+    axes[1].set_xlabel("顶部注入强干扰噪声比例")
+    axes[1].set_ylabel("综合准确率 (%)")
+    axes[1].set_ylim(66, 100)
+    axes[1].grid(True, linestyle="--", alpha=0.4)
+    axes[1].legend(fontsize=7.6, loc="lower left", frameon=True)
 
-    # (b) Threshold sweep
+    # (c) Threshold sweep
     taus = list(ts.keys())
-    axes[1].plot(taus, [ts[t]["overall_accuracy"] * 100 for t in taus], marker="o", lw=2.2, color="#1d4ed8", label="综合准确率 (%)")
-    axes[1].plot(taus, [ts[t]["hallucination_rate"] * 100 for t in taus], marker="^", lw=2.2, color="#dc2626", label="幻觉率 (%)")
-    axes[1].plot(taus, [ts[t]["abstention_accuracy"] * 100 for t in taus], marker="D", lw=2.2, color="#059669", label="不可答拒答率 (%)")
-    axes[1].set_title("(b) 保守拒答阈值 τ 敏感性权衡曲线 (30% 噪声)", fontsize=11, fontweight="bold")
-    axes[1].set_xlabel("重排拒答阈值 τ_reject")
-    axes[1].set_ylabel("百分比 (%)")
-    axes[1].grid(True, linestyle="--", alpha=0.45)
-    axes[1].legend(fontsize=8.5)
+    axes[2].plot(taus, [ts[t]["overall_accuracy"] * 100 for t in taus], marker="o", lw=2.1, color="#1d4ed8", label="综合准确率 (%)")
+    axes[2].plot(taus, [ts[t]["noise_rejection_rate"] * 100 for t in taus], marker="s", lw=2.1, color="#f59e0b", label="噪声滤除率 (%)")
+    axes[2].plot(taus, [ts[t]["abstention_recall"] * 100 for t in taus], marker="D", lw=2.1, color="#059669", label="不可答拒答召回 (%)")
+    axes[2].plot(taus, [ts[t]["hallucination_rate"] * 100 for t in taus], marker="^", lw=2.1, color="#dc2626", label="幻觉率 (% ↓)")
+    axes[2].set_title("(c) 重排拒答阈值 τ 敏感性分析 (30% 噪声)", fontsize=10.3, fontweight="bold")
+    axes[2].set_xlabel("重排拒答阈值 τ_reject")
+    axes[2].set_ylabel("百分比 (%)")
+    axes[2].set_ylim(-5, 112)
+    axes[2].grid(True, linestyle="--", alpha=0.4)
+    axes[2].legend(fontsize=7.8, loc="center right", frameon=True)
 
-    fig.suptitle("图 5  实验四：噪声鲁棒性与阈值敏感性分析", fontsize=12.5, fontweight="bold", y=1.02)
+    fig.suptitle("图 5  实验四：强干扰噪声退化趋势与重排拒答阈值敏感性分析", fontsize=12.2, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig5_noise_threshold_sensitivity")
 
 
 def plot_fig6_freeform() -> None:
+    """Figure 6: Exp 5 Vanilla RAG Baseline vs KGQA-Hybrid Full (40 Qs) & Dual-Head NLI Verifier Convergence."""
     p = resolve_path("outputs/exp5_freeform.json")
     if not p.exists():
         return
     data = json.loads(p.read_text(encoding="utf-8"))
     by_cat = data["by_category"]
+    base_cat = data.get("baseline_by_category", {})
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.5))
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.9))
 
-    # (a) 40-question freeform breakdown
+    # (a) 40-question freeform breakdown: Baseline vs KGQA-Hybrid Full
     cat_map = {
-        "multi_hop_kg": "多跳图谱问答\n(20题)",
-        "evidence_rag": "含噪证据问答\n(10题)",
+        "multi_hop_kg": "多跳图谱问答\n(20题·严格三联)",
+        "evidence_rag": "含噪证据问答\n(10题·Judge)",
         "unanswerable_evidence": "不可答摘要题\n(5题)",
         "out_of_graph_trap": "图外虚构陷阱\n(5题)",
     }
     cats = [c for c in cat_map if c in by_cat]
     labels = [cat_map[c] for c in cats]
-    vals = [by_cat[c]["pass_rate"] * 100 for c in cats]
-    colors = ["#1d4ed8", "#2563eb", "#059669", "#10b981"]
-    bars = axes[0].bar(np.arange(len(cats)), vals, width=0.52, color=colors)
-    for b, c in zip(bars, cats):
+    x = np.arange(len(cats))
+    w = 0.36
+    base_vals = [base_cat.get(c, {}).get("pass_rate", 0.0) * 100 for c in cats]
+    hyb_vals = [by_cat[c]["pass_rate"] * 100 for c in cats]
+
+    b0 = axes[0].bar(x - w / 2, base_vals, width=w, color="#94a3b8", label=f"Vanilla Dense RAG 基线 ({data.get('baseline_overall_pass_rate', 0)*100:.1f}%)")
+    b1 = axes[0].bar(x + w / 2, hyb_vals, width=w, color="#1d4ed8", label=f"KGQA-Hybrid Full ({data['overall_pass_rate']*100:.1f}%)")
+    for b, c in zip(b0, cats):
         h = b.get_height()
+        axes[0].text(b.get_x() + b.get_width() / 2, h + 1.8, f"{h:.0f}%", ha="center", va="bottom", fontsize=8.2, color="#475569", fontweight="bold")
+    for b, c in zip(b1, cats):
+        h = b.get_height()
+        axes[0].text(b.get_x() + b.get_width() / 2, h + 1.8, f"{h:.0f}%\n({by_cat[c]['passed']}/{by_cat[c]['total']})", ha="center", va="bottom", fontsize=8.0, color="#1d4ed8", fontweight="bold")
+
+    abst = data.get("abstention_metrics", {})
+    if abst:
         axes[0].text(
-            b.get_x() + b.get_width() / 2,
-            h + 1.8,
-            f"{h:.1f}%\n({by_cat[c]['passed']}/{by_cat[c]['total']})",
-            ha="center",
-            va="bottom",
-            fontsize=8.5,
-            fontweight="bold",
+            0.98,
+            0.96,
+            f"拒答 F1：基线 {abst['baseline']['f1']*100:.1f}% → 本文 {abst['hybrid']['f1']*100:.1f}%\n(误拒 23 题 → 0 题)",
+            transform=axes[0].transAxes,
+            ha="right",
+            va="top",
+            fontsize=8.0,
+            bbox=dict(boxstyle="round,pad=0.3", fc="#f0fdf4", ec="#86efac"),
+            color="#065f46",
         )
-    axes[0].set_xticks(np.arange(len(cats)))
-    axes[0].set_xticklabels(labels, fontsize=9)
-    axes[0].set_ylim(0, 118)
-    axes[0].set_ylabel("端到端通过 / 正确拒答率 (%)")
-    axes[0].set_title(f"(a) 实验五：40 题自由问答分类通过率 (总计 {data['overall_pass_rate']*100:.1f}%)", fontsize=10.5, fontweight="bold")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(labels, fontsize=8.6)
+    axes[0].set_ylim(0, 138)
+    axes[0].set_ylabel("端到端严格通过 / 正确拒答率 (%)")
+    axes[0].set_title("(a) 实验五：40 题自由问答基线与完整框架对比", fontsize=10.5, fontweight="bold")
+    axes[0].legend(fontsize=8.2, loc="upper left", frameon=True)
     axes[0].grid(axis="y", linestyle="--", alpha=0.4)
 
-    # (b) Training convergence of Dual-Head NLI Verifier (Module 5)
+    # (b) Training convergence of Dual-Head NLI Verifier (zero-leakage realistic negatives)
     t_path = resolve_path("outputs/train_reranker_verifier.json")
     if t_path.exists():
         t_data = json.loads(t_path.read_text(encoding="utf-8"))
         vh = t_data["verifier"]["history"]
         eps = [r["epoch"] for r in vh]
-        axes[1].plot(eps, [r["val_acc"] * 100 for r in vh], marker="o", lw=2.4, color="#1d4ed8", label="验证集准确率 (%)")
+        axes[1].plot(eps, [r["val_acc"] * 100 for r in vh], marker="o", lw=2.3, color="#1d4ed8", label="验证集准确率 (%)")
+        if "val_hal_f1" in vh[0]:
+            axes[1].plot(eps, [r["val_hal_f1"] * 100 for r in vh], marker="D", lw=2.1, color="#8b5cf6", label="幻觉检出 F1 (%)")
         axes[1].plot(eps, [r["val_pos_mean"] * 100 for r in vh], marker="s", lw=2.0, color="#059669", label="忠实句得分均值 (%)")
         axes[1].plot(eps, [r["val_neg_mean"] * 100 for r in vh], marker="^", lw=2.0, color="#dc2626", label="幻觉句得分均值 (%)")
+        for r in vh:
+            axes[1].text(r["epoch"], r["val_acc"] * 100 + 2.2, f"{r['val_acc']*100:.1f}%", ha="center", va="bottom", fontsize=7.8, color="#1d4ed8", fontweight="bold")
+            axes[1].text(r["epoch"], r["val_neg_mean"] * 100 - 4.8, f"{r['val_neg_mean']*100:.1f}%", ha="center", va="top", fontsize=7.8, color="#dc2626")
         axes[1].set_xticks(eps)
         axes[1].set_xlabel("微调轮次 (Epoch)")
         axes[1].set_ylabel("百分比 (%)")
-        axes[1].set_ylim(10, 108)
-        axes[1].set_title("(b) 模块⑤ 双头 NLI 事实校验器收敛与正负间隔演进", fontsize=10.5, fontweight="bold")
-        axes[1].legend(fontsize=8.5, loc="center right")
+        axes[1].set_ylim(18, 102)
+        axes[1].set_title("(b) 模块⑤ 双头 NLI 校验器在四类细粒度负样本上的收敛", fontsize=10.5, fontweight="bold")
+        axes[1].legend(fontsize=8.0, loc="center right", frameon=True)
         axes[1].grid(True, linestyle="--", alpha=0.4)
 
-    fig.suptitle("图 6  实验五：端到端自由问答评测与双头事实校验器收敛分析", fontsize=12.5, fontweight="bold", y=1.02)
+    fig.suptitle("图 6  实验五：端到端自由问答基线对比与双头事实校验器收敛分析", fontsize=12.2, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig6_freeform_and_verifier")
 
@@ -334,7 +443,7 @@ def main() -> None:
     plot_fig4_hallucination()
     plot_fig5_sensitivity()
     plot_fig6_freeform()
-    print("[Plot] Generated available figures in outputs/figures/")
+    print("[Plot] Regenerated all 6 publication figures (PNG + SVG) in outputs/figures/")
 
 
 if __name__ == "__main__":

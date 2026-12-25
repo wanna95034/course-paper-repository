@@ -1,58 +1,120 @@
 {
   "device": "cuda",
+  "zero_leakage_verified": true,
   "reranker": {
-    "best_val_mrr": 1.0,
+    "best_val_mrr": 0.9958,
+    "best_val_masked_mrr": 0.8444,
+    "train_samples": 1200,
+    "val_standard_samples": 120,
+    "val_masked_samples": 120,
+    "leakage_audit": {
+      "train_test_overlap": 0,
+      "val_test_overlap": 0,
+      "train_val_overlap": 0
+    },
     "history": [
       {
         "epoch": 1,
-        "train_loss": 0.0035,
-        "val_mrr": 1.0,
-        "val_top1": 1.0,
-        "val_pos_mean": 0.9999,
-        "val_neg_mean": 0.0001
+        "train_loss": 1.0279,
+        "val_mrr": 0.9958,
+        "val_top1": 0.9917,
+        "val_pos_mean": 0.9669,
+        "val_neg_mean": 0.0913,
+        "val_masked_mrr": 0.8417,
+        "val_masked_top1": 0.725,
+        "val_masked_pos_mean": 0.4877,
+        "val_masked_neg_mean": 0.2203
       },
       {
         "epoch": 2,
-        "train_loss": 0.0019,
-        "val_mrr": 1.0,
-        "val_top1": 1.0,
-        "val_pos_mean": 1.0,
-        "val_neg_mean": 0.0001
+        "train_loss": 0.5407,
+        "val_mrr": 0.9958,
+        "val_top1": 0.9917,
+        "val_pos_mean": 0.9661,
+        "val_neg_mean": 0.0611,
+        "val_masked_mrr": 0.8403,
+        "val_masked_top1": 0.7167,
+        "val_masked_pos_mean": 0.5247,
+        "val_masked_neg_mean": 0.2039
       },
       {
         "epoch": 3,
-        "train_loss": 0.0,
-        "val_mrr": 1.0,
-        "val_top1": 1.0,
-        "val_pos_mean": 1.0,
-        "val_neg_mean": 0.0001
+        "train_loss": 0.4617,
+        "val_mrr": 0.9958,
+        "val_top1": 0.9917,
+        "val_pos_mean": 0.9739,
+        "val_neg_mean": 0.0618,
+        "val_masked_mrr": 0.8444,
+        "val_masked_top1": 0.725,
+        "val_masked_pos_mean": 0.552,
+        "val_masked_neg_mean": 0.2092
       }
     ],
     "checkpoint": "D:\\deepseekWorkspace\\aiLastExam\\course-paper-repository\\outputs\\checkpoints\\reranker"
   },
   "verifier": {
-    "best_val_acc": 0.975,
+    "best_val_acc": 0.8792,
+    "best_val_neg_acc_by_type": {
+      "contradiction": 0.9333,
+      "cross_paper": 0.9333,
+      "entity_swap": 0.6667,
+      "numeric_perturb": 0.9333
+    },
+    "train_samples": 1200,
+    "val_samples": 240,
+    "neg_type_distribution": {
+      "numeric_perturb": 300,
+      "contradiction": 300,
+      "entity_swap": 300,
+      "cross_paper": 300
+    },
+    "leakage_audit": {
+      "train_test_overlap": 0,
+      "val_test_overlap": 0,
+      "train_val_overlap": 0
+    },
     "history": [
       {
         "epoch": 1,
-        "train_loss": 1.1852,
-        "val_acc": 0.7042,
-        "val_pos_mean": 0.7309,
-        "val_neg_mean": 0.4786
+        "train_loss": 1.2003,
+        "val_acc": 0.7875,
+        "val_hal_f1": 0.7583,
+        "val_pos_mean": 0.7558,
+        "val_neg_mean": 0.4141,
+        "val_neg_acc_by_type": {
+          "contradiction": 0.85,
+          "cross_paper": 0.65,
+          "entity_swap": 0.4333,
+          "numeric_perturb": 0.7333
+        }
       },
       {
         "epoch": 2,
-        "train_loss": 0.511,
-        "val_acc": 0.9708,
-        "val_pos_mean": 0.8535,
-        "val_neg_mean": 0.2803
+        "train_loss": 0.7926,
+        "val_acc": 0.8708,
+        "val_hal_f1": 0.8658,
+        "val_pos_mean": 0.7777,
+        "val_neg_mean": 0.3429,
+        "val_neg_acc_by_type": {
+          "contradiction": 0.9333,
+          "cross_paper": 0.9,
+          "entity_swap": 0.6167,
+          "numeric_perturb": 0.8833
+        }
       },
       {
         "epoch": 3,
-        "train_loss": 0.2218,
-        "val_acc": 0.975,
-        "val_pos_mean": 0.8609,
-        "val_neg_mean": 0.2556
+        "train_loss": 0.5684,
+        "val_acc": 0.8792,
+        "val_hal_f1": 0.8776,
+        "val_pos_mean": 0.7922,
+        "val_neg_mean": 0.3074,
+        "val_neg_acc_by_type": {
+          "contradiction": 0.9333,
+          "cross_paper": 0.9333,
+          "entity_swap": 0.6667,
+          "numeric_perturb": 0.9333
+        }
       }
     ],
     "checkpoint": "D:\\deepseekWorkspace\\aiLastExam\\course-paper-repository\\outputs\\checkpoints\\verifier"

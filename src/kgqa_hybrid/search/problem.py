@@ -16,10 +16,16 @@ class MultiHopQuery:
     relation_constraints: tuple[str, ...]
     answer_type_constraint: str | None
     max_hops: int
+    lookahead_pruning: bool = True
+    relation_candidates: tuple[tuple[str, ...] | None, ...] | None = None
 
     @classmethod
     def from_dict(cls, row: dict[str, Any]) -> "MultiHopQuery":
         rels = tuple(row.get("relation_constraints", ()))
+        raw_cands = row.get("relation_candidates")
+        rel_cands: tuple[tuple[str, ...] | None, ...] | None = None
+        if raw_cands is not None:
+            rel_cands = tuple(None if c is None else tuple(c) for c in raw_cands)
         return cls(
             question_id=str(row["question_id"]),
             question_text=str(row.get("question_text", "")),
@@ -27,6 +33,8 @@ class MultiHopQuery:
             relation_constraints=rels,
             answer_type_constraint=row.get("answer_type_constraint"),
             max_hops=int(row.get("max_hops", len(rels))),
+            lookahead_pruning=bool(row.get("lookahead_pruning", True)),
+            relation_candidates=rel_cands,
         )
 
 
@@ -51,6 +59,7 @@ class SearchResult:
     budget: int
     budget_exhausted: bool
     elapsed_ms: float
+    total_generated_states: int = 0
     tree_nodes: list[dict[str, Any]] = field(default_factory=list)
     tree_edges: list[dict[str, Any]] = field(default_factory=list)
     abstained: bool = False
@@ -62,7 +71,12 @@ class SearchResult:
 
     @property
     def redundancy_ratio(self) -> float:
-        return self.redundant_expansions / max(1, self.expanded_nodes)
+        denom = (
+            self.total_generated_states
+            if self.total_generated_states > 0
+            else max(1, self.expanded_nodes + self.redundant_expansions)
+        )
+        return min(1.0, self.redundant_expansions / max(1, denom))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -74,6 +88,7 @@ class SearchResult:
             "expanded_nodes": self.expanded_nodes,
             "search_steps": self.search_steps,
             "redundant_expansions": self.redundant_expansions,
+            "total_generated_states": self.total_generated_states,
             "redundancy_ratio": round(self.redundancy_ratio, 4),
             "budget": self.budget,
             "budget_exhausted": self.budget_exhausted,
@@ -112,11 +127,20 @@ class SearchProblem:
         if state.depth >= self.query.max_hops:
             return []
 
-        req_rel: str | None = None
-        if state.depth < len(self.query.relation_constraints):
-            req_rel = self.query.relation_constraints[state.depth]
+        if self.query.relation_candidates is not None and state.depth < len(self.query.relation_candidates):
+            allowed = self.query.relation_candidates[state.depth]
+            if allowed is None:
+                edges = self.graph.out_edges(state.entity_id, relation=None)
+            else:
+                allowed_set = set(allowed)
+                edges = [e for e in self.graph.out_edges(state.entity_id) if e.relation in allowed_set]
+        else:
+            req_rel: str | None = None
+            if state.depth < len(self.query.relation_constraints):
+                raw_rel = self.query.relation_constraints[state.depth]
+                req_rel = raw_rel if raw_rel else None
+            edges = self.graph.out_edges(state.entity_id, relation=req_rel)
 
-        edges = self.graph.out_edges(state.entity_id, relation=req_rel)
         next_depth = state.depth + 1
         is_final_hop = next_depth == self.query.max_hops
 
@@ -131,8 +155,13 @@ class SearchProblem:
             if is_final_hop and self.query.answer_type_constraint:
                 if self.graph.entity_type(edge.tail_id) != self.query.answer_type_constraint:
                     continue
-            # Hard symbolic rule 3: lookahead dead-end check on intermediate hops
-            if not is_final_hop and next_depth < len(self.query.relation_constraints):
+            # Hard symbolic rule 3: optional 1-step lookahead dead-end check on intermediate hops
+            if (
+                self.query.lookahead_pruning
+                and not is_final_hop
+                and next_depth < len(self.query.relation_constraints)
+                and self.query.relation_constraints[next_depth]
+            ):
                 next_req = self.query.relation_constraints[next_depth]
                 if not self.graph.out_edges(edge.tail_id, relation=next_req):
                     continue

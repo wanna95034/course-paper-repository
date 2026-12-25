@@ -14,12 +14,22 @@
 
 ---
 
-## 快速开始（D 盘环境与缓存隔离）
+## 快速开始（跨机可移植与缓存隔离）
 
-### 1. 环境准备（Python 3.11 64-bit + CUDA GPU）
+### 1. 环境准备（严格要求 Python 3.11 64-bit + CUDA GPU）
+
+> **重要提示（Python 架构与预训练权重）**：
+> - 请务必使用 **64 位 Python 3.11**（如 `Python 3.11.x 64-bit`）；32 位解释器无法安装 64 位 SciPy 与 CUDA 版 PyTorch。
+> - `outputs/checkpoints/` 目录已被 `.gitignore` 排除以避免大权重文件污染 Git 仓库。**全新克隆仓库（Clean Clone）**后：
+>   - 若直接启动系统，模块④（重排器）与模块⑤（NLI 校验器）会自动回退至 HuggingFace 预训练底座（`BAAI/bge-reranker-base` 与 `IDEA-CCNL/Erlangshen-Roberta-110M-NLI`），系统可完整运行；
+>   - 若需复现完整微调性能，请按下方步骤先执行 `scripts\run_calibration_exp.py`（生成 LFCU 校准权重）与 `scripts\train_reranker_verifier.py`（8GB GPU 约 3 分钟生成微调重排器与双头 NLI 校验器权重）。
+> - `start.ps1` 与 `src/kgqa_hybrid/__init__.py` 均已做跨机兼容处理：仅当本机存在 `D:\deepseekWorkspace\aiLastExam\.ai_cache` 时才自动将缓存定向至该目录，否则遵循用户系统默认的 `HF_HOME` / `TORCH_HOME` 或 `.env` 配置。
 
 ```powershell
-# 创建独立虚拟环境（建议位于 D 盘项目根目录）
+# 确认 64 位 Python 3.11
+python -c "import sys, platform; print(sys.version, platform.architecture())"
+
+# 创建独立虚拟环境
 python -m venv .venv
 
 # 安装 CUDA 版 PyTorch（适配 RTX 4070 / CUDA 12.x）
@@ -85,6 +95,9 @@ USE_HUB_KERNELS=NO
 
 # 生成全部 300-DPI 论文学术图（PNG + SVG）
 .\.venv\Scripts\python.exe scripts\plot_all_figures.py
+
+# 导出规范 Word (.docx) 与 PDF 论文（仓库已自带 paper/template_scau.docx 模版）
+.\.venv\Scripts\python.exe paper\export_paper_docx.py --pdf
 ```
 
 ---

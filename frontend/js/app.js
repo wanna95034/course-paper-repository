@@ -60,7 +60,7 @@ async function initApp() {
     btn.textContent = `[${p.tag}] ${p.question.slice(0, 26)}${p.question.length > 26 ? "…" : ""}`;
     btn.onclick = () => {
       document.getElementById("qa-input").value = p.question;
-      document.getElementById("opt-noise").value = String(p.noise_ratio);
+      document.getElementById("opt-noise").value = Number(p.noise_ratio).toFixed(1);
       runQA();
     };
     qaBar.appendChild(btn);
@@ -70,6 +70,26 @@ async function initApp() {
   const sel = document.getElementById("compare-preset-select");
   sel.innerHTML = presets.compare_presets.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join("");
   document.getElementById("qa-input").value = presets.qa_presets[0].question;
+
+  // Optional query params for reproducible demo/screenshot capture: ?preset=0&autorun=1&use_llm=0
+  const params = new URLSearchParams(window.location.search);
+  const tabParam = params.get("tab");
+  if (tabParam) {
+    const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabParam}"]`);
+    if (tabBtn) tabBtn.click();
+  }
+  if (params.has("use_llm")) {
+    document.getElementById("opt-llm").checked = params.get("use_llm") !== "0";
+  }
+  const presetParam = params.get("preset");
+  if (presetParam !== null && presets.qa_presets[Number(presetParam)]) {
+    const p = presets.qa_presets[Number(presetParam)];
+    document.getElementById("qa-input").value = p.question;
+    document.getElementById("opt-noise").value = Number(p.noise_ratio).toFixed(1);
+  }
+  if (params.get("autorun") === "1") {
+    await runQA();
+  }
 }
 
 async function runQA() {
@@ -87,7 +107,7 @@ async function runQA() {
     use_reranker: document.getElementById("opt-reranker").checked,
     use_verifier: document.getElementById("opt-verifier").checked,
     use_llm: document.getElementById("opt-llm").checked,
-    noise_ratio: parseFloat(document.getElementById("opt-noise").value),
+    noise_ratio: parseFloat(document.getElementById("opt-noise").value) || 0.0,
   };
 
   try {
@@ -236,7 +256,11 @@ function renderSearchGraphChart(chart, nodes, edges) {
         layout: "force",
         roam: true,
         draggable: true,
-        force: { repulsion: 260, edgeLength: [55, 110] },
+        left: "12%",
+        right: "12%",
+        top: "8%",
+        bottom: "14%",
+        force: { repulsion: 220, gravity: 0.18, edgeLength: [55, 100], layoutAnimation: false },
         categories: [
           { name: "起点", itemStyle: { color: "#1d4ed8" } },
           { name: "命中路径", itemStyle: { color: "#059669" } },
@@ -330,9 +354,10 @@ async function loadCalibrationView() {
   }
   const d = resp.data;
   const dr = d.drift_diagnostics;
+  const fisherGain = dr.fisher_gain_pct != null ? `+${dr.fisher_gain_pct}%` : `${dr.calibrated.fisher_ratio}`;
   document.getElementById("cal-kpis").innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">新类到基类距离 base_dist_l2</div><div class="kpi-val">${dr.raw.base_dist_l2} → ${dr.calibrated.base_dist_l2}</div></div>
-    <div class="kpi-card"><div class="kpi-label">分布漂移压缩幅度</div><div class="kpi-val">-${dr.base_dist_reduction_pct}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">新类到基类距离 base_dist_l2 (blend=0.05)</div><div class="kpi-val">${dr.raw.base_dist_l2} → ${dr.calibrated.base_dist_l2}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Fisher 判别比增益</div><div class="kpi-val">${fisherGain}</div></div>
     <div class="kpi-card"><div class="kpi-label">通道平均偏度 |Skew|</div><div class="kpi-val">${dr.raw.mean_abs_skewness} → ${dr.calibrated.mean_abs_skewness}</div></div>
     <div class="kpi-card"><div class="kpi-label">尺度不变 Fisher 判别比</div><div class="kpi-val">${dr.raw.fisher_ratio} → ${dr.calibrated.fisher_ratio}</div></div>
   `;

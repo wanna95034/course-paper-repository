@@ -1,7 +1,73 @@
 {
+  "evaluation_protocol": {
+    "deterministic_engines": [
+      "BFS",
+      "Manual-A*",
+      "Legacy-GA-A*",
+      "Improved-GA-A*",
+      "Hybrid-A*"
+    ],
+    "deterministic_runs": 1,
+    "stochastic_engines": [
+      "MCTS",
+      "Hybrid-MCTS"
+    ],
+    "stochastic_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "redundancy_ratio_definition": "redundant_expansions / max(1, total_generated_states), strictly bounded in [0, 1]"
+  },
   "classifier": {
-    "train_samples": 5147,
-    "train_acc": 0.7779
+    "train_samples": 14223,
+    "train_acc": 0.6402,
+    "train_balanced_acc": 0.7169,
+    "train_auroc": 0.7816,
+    "train_majority_baseline": 0.8473,
+    "train_f1": 0.4126,
+    "standard_val": {
+      "num_samples": 1718,
+      "accuracy": 0.468,
+      "balanced_accuracy": 0.6095,
+      "auroc": 0.6961,
+      "majority_baseline": 0.7433,
+      "lift_over_majority": -0.2753,
+      "pos_rate": 0.2567,
+      "f1": 0.4649
+    },
+    "standard_test": {
+      "num_samples": 1548,
+      "accuracy": 0.5239,
+      "balanced_accuracy": 0.6354,
+      "auroc": 0.7286,
+      "majority_baseline": 0.7138,
+      "lift_over_majority": -0.1899,
+      "pos_rate": 0.2862,
+      "f1": 0.5186
+    },
+    "stress_val": {
+      "num_samples": 3093,
+      "accuracy": 0.7239,
+      "balanced_accuracy": 0.7568,
+      "auroc": 0.8118,
+      "majority_baseline": 0.8768,
+      "lift_over_majority": -0.1529,
+      "pos_rate": 0.1232,
+      "f1": 0.4167
+    },
+    "stress_test": {
+      "num_samples": 2879,
+      "accuracy": 0.7325,
+      "balanced_accuracy": 0.7649,
+      "auroc": 0.8261,
+      "majority_baseline": 0.8868,
+      "lift_over_majority": -0.1542,
+      "pos_rate": 0.1132,
+      "f1": 0.4059
+    }
   },
   "ga_comparison": {
     "legacy_saturated": {
@@ -9,31 +75,31 @@
         {
           "fitness": 0.8,
           "accuracy": 1.0,
-          "mean_expanded": 3.106,
-          "mean_steps": 4.106,
-          "mean_redundancy": 0.0173
+          "mean_expanded": 3.0,
+          "mean_steps": 4.0,
+          "mean_redundancy": 0.0
         },
         {
           "fitness": 0.8,
           "accuracy": 1.0,
-          "mean_expanded": 3.007,
-          "mean_steps": 4.007,
-          "mean_redundancy": 0.0014
+          "mean_expanded": 3.0,
+          "mean_steps": 4.0,
+          "mean_redundancy": 0.0
         },
         {
           "fitness": 0.8,
           "accuracy": 1.0,
-          "mean_expanded": 5.39,
-          "mean_steps": 6.39,
-          "mean_redundancy": 0.1596
+          "mean_expanded": 3.0,
+          "mean_steps": 4.0,
+          "mean_redundancy": 0.0
         }
       ],
       "best_theta": {
-        "remaining_hops": 0.956,
-        "next_candidate_log": 7.7115,
-        "out_degree_log": 6.4566,
-        "in_degree_log": -2.4493,
-        "type_rarity": -0.0456
+        "remaining_hops": 16.3868,
+        "next_candidate_log": 1.4915,
+        "out_degree_log": 6.4342,
+        "in_degree_log": -4.9789,
+        "type_rarity": -0.5461
       },
       "history": [
         {
@@ -41,140 +107,140 @@
           "best_fitness": 0.8,
           "mean_fitness": 0.79873,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 2,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 3,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 4,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 5,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 6,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 7,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 8,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 9,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 10,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 11,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 12,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 13,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 14,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 15,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 16,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 17,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 18,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 19,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         },
         {
           "generation": 20,
           "best_fitness": 0.8,
           "mean_fitness": 0.8,
           "best_acc": 1.0,
-          "best_expanded": 3.106
+          "best_expanded": 3.0
         }
       ]
     },
@@ -213,14 +279,14 @@
         {
           "generation": 1,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.91157,
+          "mean_fitness": 0.91794,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
         {
           "generation": 2,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93366,
+          "mean_fitness": 0.93371,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
@@ -234,7 +300,7 @@
         {
           "generation": 4,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93372,
+          "mean_fitness": 0.93375,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
@@ -276,21 +342,21 @@
         {
           "generation": 10,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93392,
+          "mean_fitness": 0.93391,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
         {
           "generation": 11,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93391,
+          "mean_fitness": 0.93392,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
         {
           "generation": 12,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.9339,
+          "mean_fitness": 0.93391,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
@@ -318,14 +384,14 @@
         {
           "generation": 16,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93391,
+          "mean_fitness": 0.93392,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
         {
           "generation": 17,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93392,
+          "mean_fitness": 0.93391,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
@@ -339,14 +405,14 @@
         {
           "generation": 19,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93389,
+          "mean_fitness": 0.9339,
           "best_acc": 1.0,
           "best_expanded": 3.0
         },
         {
           "generation": 20,
           "best_fitness": 0.93392,
-          "mean_fitness": 0.93392,
+          "mean_fitness": 0.93391,
           "best_acc": 1.0,
           "best_expanded": 3.0
         }
@@ -356,575 +422,2410 @@
   "test_by_budget": {
     "20": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.7698,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6134,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.7698,
+        "macro_recall": 0.561,
         "mean_expanded": 9.489,
         "mean_steps": 10.259,
-        "redundancy_ratio": 0.7939,
+        "mean_generated_states": 30.669,
+        "redundancy_ratio": 0.2185,
         "answer_coverage": 0.561,
-        "mean_elapsed_ms": 0.06
+        "mean_elapsed_ms": 0.061
       },
       "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.8058,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6227,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.8058,
+        "macro_recall": 0.5666,
         "mean_expanded": 8.719,
         "mean_steps": 9.525,
-        "redundancy_ratio": 0.678,
+        "mean_generated_states": 26.187,
+        "redundancy_ratio": 0.1916,
         "answer_coverage": 0.5666,
-        "mean_elapsed_ms": 0.079
+        "mean_elapsed_ms": 0.082
       },
       "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 3.086,
-        "mean_steps": 4.086,
-        "redundancy_ratio": 0.0058,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
+        "mean_expanded": 3.0,
+        "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
+        "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.041
+        "mean_elapsed_ms": 0.04
       },
       "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.042
+        "mean_elapsed_ms": 0.039
       },
       "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 5.727,
-        "mean_steps": 18.568,
-        "redundancy_ratio": 0.0012,
-        "answer_coverage": 0.9131,
-        "mean_elapsed_ms": 0.169
+        "macro_f1_mean": 0.9495,
+        "macro_f1_std": 0.0029,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9251,
+        "mean_expanded": 5.489,
+        "mean_steps": 18.576,
+        "mean_generated_states": 16.964,
+        "redundancy_ratio": 0.1647,
+        "answer_coverage": 0.9251,
+        "mean_elapsed_ms": 0.138
       },
       "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.104
+        "mean_elapsed_ms": 0.118
       },
       "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 5.719,
-        "mean_steps": 18.568,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.9018,
-        "mean_elapsed_ms": 0.41
+        "macro_f1_mean": 0.9426,
+        "macro_f1_std": 0.0018,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9151,
+        "mean_expanded": 5.446,
+        "mean_steps": 18.576,
+        "mean_generated_states": 15.77,
+        "redundancy_ratio": 0.1618,
+        "answer_coverage": 0.9151,
+        "mean_elapsed_ms": 0.385
       }
     },
     "40": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.8921,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6677,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.8921,
+        "macro_recall": 0.5994,
         "mean_expanded": 12.633,
         "mean_steps": 13.525,
-        "redundancy_ratio": 0.6861,
+        "mean_generated_states": 36.899,
+        "redundancy_ratio": 0.2351,
         "answer_coverage": 0.5994,
-        "mean_elapsed_ms": 0.067
+        "mean_elapsed_ms": 0.072
       },
       "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9065,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6717,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9065,
+        "macro_recall": 0.6018,
         "mean_expanded": 11.331,
         "mean_steps": 12.237,
-        "redundancy_ratio": 0.6303,
+        "mean_generated_states": 32.691,
+        "redundancy_ratio": 0.2036,
         "answer_coverage": 0.6018,
-        "mean_elapsed_ms": 0.099
+        "mean_elapsed_ms": 0.097
       },
       "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 3.086,
-        "mean_steps": 4.086,
-        "redundancy_ratio": 0.0058,
-        "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.043
-      },
-      "Improved-GA-A*": {
-        "accuracy_mean": 1.0,
-        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
+        "redundancy_ratio": 0.0,
+        "answer_coverage": 0.6227,
+        "mean_elapsed_ms": 0.041
+      },
+      "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
+        "mean_expanded": 3.0,
+        "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.041
       },
       "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 6.086,
-        "mean_steps": 19.669,
-        "redundancy_ratio": 0.001,
-        "answer_coverage": 0.9193,
-        "mean_elapsed_ms": 0.157
+        "macro_f1_mean": 0.9541,
+        "macro_f1_std": 0.003,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9319,
+        "mean_expanded": 5.719,
+        "mean_steps": 19.727,
+        "mean_generated_states": 18.259,
+        "redundancy_ratio": 0.1684,
+        "answer_coverage": 0.9319,
+        "mean_elapsed_ms": 0.149
       },
       "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.122
+        "mean_elapsed_ms": 0.118
       },
       "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 6.086,
-        "mean_steps": 19.662,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.9029,
-        "mean_elapsed_ms": 0.413
+        "macro_f1_mean": 0.944,
+        "macro_f1_std": 0.0013,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9172,
+        "mean_expanded": 5.698,
+        "mean_steps": 19.727,
+        "mean_generated_states": 16.705,
+        "redundancy_ratio": 0.1688,
+        "answer_coverage": 0.9172,
+        "mean_elapsed_ms": 0.407
       }
     },
     "80": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9424,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6829,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9424,
+        "macro_recall": 0.6086,
         "mean_expanded": 15.921,
         "mean_steps": 16.863,
-        "redundancy_ratio": 0.5911,
+        "mean_generated_states": 41.18,
+        "redundancy_ratio": 0.2427,
         "answer_coverage": 0.6086,
-        "mean_elapsed_ms": 0.103
+        "mean_elapsed_ms": 0.079
       },
       "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9496,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6845,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9496,
+        "macro_recall": 0.6095,
         "mean_expanded": 13.906,
         "mean_steps": 14.856,
-        "redundancy_ratio": 0.5693,
+        "mean_generated_states": 36.525,
+        "redundancy_ratio": 0.2101,
         "answer_coverage": 0.6095,
-        "mean_elapsed_ms": 0.113
+        "mean_elapsed_ms": 0.106
       },
       "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 3.086,
-        "mean_steps": 4.086,
-        "redundancy_ratio": 0.0058,
-        "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.046
-      },
-      "Improved-GA-A*": {
-        "accuracy_mean": 1.0,
-        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.041
       },
-      "MCTS": {
+      "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 6.086,
-        "mean_steps": 19.669,
-        "redundancy_ratio": 0.001,
-        "answer_coverage": 0.9193,
-        "mean_elapsed_ms": 0.156
-      },
-      "Hybrid-A*": {
-        "accuracy_mean": 1.0,
-        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.103
+        "mean_elapsed_ms": 0.039
       },
-      "Hybrid-MCTS": {
+      "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 6.086,
-        "mean_steps": 19.662,
+        "macro_f1_mean": 0.9541,
+        "macro_f1_std": 0.003,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9319,
+        "mean_expanded": 5.719,
+        "mean_steps": 19.727,
+        "mean_generated_states": 18.259,
+        "redundancy_ratio": 0.1684,
+        "answer_coverage": 0.9319,
+        "mean_elapsed_ms": 0.149
+      },
+      "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
+        "mean_expanded": 3.0,
+        "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
-        "answer_coverage": 0.9029,
-        "mean_elapsed_ms": 0.389
+        "answer_coverage": 0.6227,
+        "mean_elapsed_ms": 0.118
+      },
+      "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.944,
+        "macro_f1_std": 0.0013,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9172,
+        "mean_expanded": 5.698,
+        "mean_steps": 19.727,
+        "mean_generated_states": 16.705,
+        "redundancy_ratio": 0.1688,
+        "answer_coverage": 0.9172,
+        "mean_elapsed_ms": 0.406
       }
     },
     "100": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9712,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6951,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9712,
+        "macro_recall": 0.6186,
         "mean_expanded": 16.727,
         "mean_steps": 17.698,
-        "redundancy_ratio": 0.5751,
+        "mean_generated_states": 42.058,
+        "redundancy_ratio": 0.2435,
         "answer_coverage": 0.6186,
-        "mean_elapsed_ms": 0.079
+        "mean_elapsed_ms": 0.083
       },
       "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9712,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6951,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9712,
+        "macro_recall": 0.6186,
         "mean_expanded": 14.655,
         "mean_steps": 15.626,
-        "redundancy_ratio": 0.5591,
+        "mean_generated_states": 37.662,
+        "redundancy_ratio": 0.2116,
         "answer_coverage": 0.6186,
-        "mean_elapsed_ms": 0.114
+        "mean_elapsed_ms": 0.111
       },
       "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 3.086,
-        "mean_steps": 4.086,
-        "redundancy_ratio": 0.0058,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
+        "mean_expanded": 3.0,
+        "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
+        "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.041
       },
       "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.04
       },
       "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 6.086,
-        "mean_steps": 19.669,
-        "redundancy_ratio": 0.001,
-        "answer_coverage": 0.9193,
-        "mean_elapsed_ms": 0.148
+        "macro_f1_mean": 0.9541,
+        "macro_f1_std": 0.003,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9319,
+        "mean_expanded": 5.719,
+        "mean_steps": 19.727,
+        "mean_generated_states": 18.259,
+        "redundancy_ratio": 0.1684,
+        "answer_coverage": 0.9319,
+        "mean_elapsed_ms": 0.15
       },
       "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.1
+        "mean_elapsed_ms": 0.118
       },
       "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 6.086,
-        "mean_steps": 19.662,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.9029,
-        "mean_elapsed_ms": 0.387
+        "macro_f1_mean": 0.944,
+        "macro_f1_std": 0.0013,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9172,
+        "mean_expanded": 5.698,
+        "mean_steps": 19.727,
+        "mean_generated_states": 16.705,
+        "redundancy_ratio": 0.1688,
+        "answer_coverage": 0.9172,
+        "mean_elapsed_ms": 0.407
       }
     }
   },
   "ablation": {
     "20": {
       "Hybrid-A* (Full)": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.1
+        "mean_elapsed_ms": 0.118
       },
       "w/o Classifier": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.049
       },
       "w/o Soft Rules": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.102
+        "mean_elapsed_ms": 0.113
       },
       "w/o Improved GA (Manual h)": {
-        "accuracy_mean": 0.8129,
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 0.8273,
         "accuracy_std": 0.0,
-        "mean_expanded": 8.388,
-        "mean_steps": 9.201,
-        "redundancy_ratio": 0.5069,
-        "answer_coverage": 0.5675,
-        "mean_elapsed_ms": 0.167
+        "macro_f1_mean": 0.6305,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.8273,
+        "macro_recall": 0.5718,
+        "mean_expanded": 8.237,
+        "mean_steps": 9.065,
+        "mean_generated_states": 21.165,
+        "redundancy_ratio": 0.1765,
+        "answer_coverage": 0.5718,
+        "mean_elapsed_ms": 0.192
       }
     },
     "40": {
       "Hybrid-A* (Full)": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.101
+        "mean_elapsed_ms": 0.113
       },
       "w/o Classifier": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.047
       },
       "w/o Soft Rules": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.107
-      },
-      "w/o Improved GA (Manual h)": {
-        "accuracy_mean": 0.9281,
-        "accuracy_std": 0.0,
-        "mean_expanded": 10.64,
-        "mean_steps": 11.568,
-        "redundancy_ratio": 0.5149,
-        "answer_coverage": 0.6048,
-        "mean_elapsed_ms": 0.208
-      }
-    },
-    "100": {
-      "Hybrid-A* (Full)": {
-        "accuracy_mean": 1.0,
-        "accuracy_std": 0.0,
-        "mean_expanded": 3.0,
-        "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
         "mean_elapsed_ms": 0.112
       },
-      "w/o Classifier": {
+      "w/o Improved GA (Manual h)": {
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 0.9281,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.677,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9281,
+        "macro_recall": 0.6048,
+        "mean_expanded": 10.525,
+        "mean_steps": 11.453,
+        "mean_generated_states": 27.396,
+        "redundancy_ratio": 0.1911,
+        "answer_coverage": 0.6048,
+        "mean_elapsed_ms": 0.216
+      }
+    },
+    "100": {
+      "Hybrid-A* (Full)": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.051
+        "mean_elapsed_ms": 0.113
+      },
+      "w/o Classifier": {
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
+        "mean_expanded": 3.0,
+        "mean_steps": 4.0,
+        "mean_generated_states": 8.029,
+        "redundancy_ratio": 0.0,
+        "answer_coverage": 0.6227,
+        "mean_elapsed_ms": 0.048
       },
       "w/o Soft Rules": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.7021,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.6227,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.022,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.6227,
-        "mean_elapsed_ms": 0.105
+        "mean_elapsed_ms": 0.112
       },
       "w/o Improved GA (Manual h)": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9712,
         "accuracy_std": 0.0,
-        "mean_expanded": 13.906,
-        "mean_steps": 14.878,
-        "redundancy_ratio": 0.4714,
+        "macro_f1_mean": 0.6951,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9712,
+        "macro_recall": 0.6186,
+        "mean_expanded": 13.791,
+        "mean_steps": 14.763,
+        "mean_generated_states": 33.748,
+        "redundancy_ratio": 0.1975,
         "answer_coverage": 0.6186,
-        "mean_elapsed_ms": 0.237
+        "mean_elapsed_ms": 0.249
       }
     }
   },
   "hop_breakdown_b100": {
     "2-hop": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.866,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8229,
         "mean_expanded": 2.675,
         "mean_steps": 3.675,
-        "redundancy_ratio": 0.1333,
-        "answer_coverage": 0.8229,
-        "mean_elapsed_ms": 0.013
-      },
-      "Manual-A*": {
-        "accuracy_mean": 1.0,
-        "accuracy_std": 0.0,
-        "mean_expanded": 2.0,
-        "mean_steps": 3.0,
-        "redundancy_ratio": 0.0,
+        "mean_generated_states": 3.9,
+        "redundancy_ratio": 0.067,
         "answer_coverage": 0.8229,
         "mean_elapsed_ms": 0.017
       },
-      "Legacy-GA-A*": {
+      "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.866,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8229,
         "mean_expanded": 2.0,
         "mean_steps": 3.0,
+        "mean_generated_states": 2.7,
+        "redundancy_ratio": 0.0,
+        "answer_coverage": 0.8229,
+        "mean_elapsed_ms": 0.018
+      },
+      "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.866,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8229,
+        "mean_expanded": 2.0,
+        "mean_steps": 3.0,
+        "mean_generated_states": 2.7,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.8229,
         "mean_elapsed_ms": 0.016
       },
       "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.866,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8229,
         "mean_expanded": 2.0,
         "mean_steps": 3.0,
+        "mean_generated_states": 2.7,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.8229,
-        "mean_elapsed_ms": 0.019
+        "mean_elapsed_ms": 0.016
       },
       "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 1.0,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
         "mean_expanded": 2.675,
         "mean_steps": 18.0,
-        "redundancy_ratio": 0.0,
+        "mean_generated_states": 3.9,
+        "redundancy_ratio": 0.067,
         "answer_coverage": 1.0,
-        "mean_elapsed_ms": 0.059
+        "mean_elapsed_ms": 0.056
       },
       "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.866,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8229,
         "mean_expanded": 2.0,
         "mean_steps": 3.0,
+        "mean_generated_states": 2.7,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.8229,
-        "mean_elapsed_ms": 0.043
+        "mean_elapsed_ms": 0.048
       },
       "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.9973,
+        "macro_f1_std": 0.0019,
+        "macro_precision": 1.0,
+        "macro_recall": 0.995,
         "mean_expanded": 2.675,
         "mean_steps": 18.0,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.9812,
-        "mean_elapsed_ms": 0.124
+        "mean_generated_states": 3.9,
+        "redundancy_ratio": 0.067,
+        "answer_coverage": 0.995,
+        "mean_elapsed_ms": 0.119
       }
     },
     "3-hop": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6672,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.5792,
         "mean_expanded": 14.373,
         "mean_steps": 15.373,
-        "redundancy_ratio": 0.4856,
+        "mean_generated_states": 32.746,
+        "redundancy_ratio": 0.226,
         "answer_coverage": 0.5792,
-        "mean_elapsed_ms": 0.072
+        "mean_elapsed_ms": 0.071
       },
       "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6672,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.5792,
         "mean_expanded": 9.949,
         "mean_steps": 10.949,
-        "redundancy_ratio": 0.5431,
+        "mean_generated_states": 23.763,
+        "redundancy_ratio": 0.1967,
         "answer_coverage": 0.5792,
-        "mean_elapsed_ms": 0.078
+        "mean_elapsed_ms": 0.081
       },
       "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 3.068,
-        "mean_steps": 4.068,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.5792,
-        "mean_elapsed_ms": 0.045
-      },
-      "Improved-GA-A*": {
-        "accuracy_mean": 1.0,
-        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6672,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.5792,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.695,
+        "redundancy_ratio": 0.0,
+        "answer_coverage": 0.5792,
+        "mean_elapsed_ms": 0.042
+      },
+      "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
+        "accuracy_mean": 1.0,
+        "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6672,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.5792,
+        "mean_expanded": 3.0,
+        "mean_steps": 4.0,
+        "mean_generated_states": 8.695,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.5792,
         "mean_elapsed_ms": 0.041
       },
       "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 5.881,
-        "mean_steps": 17.983,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.8904,
-        "mean_elapsed_ms": 0.128
+        "macro_f1_mean": 0.9372,
+        "macro_f1_std": 0.0053,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9079,
+        "mean_expanded": 5.576,
+        "mean_steps": 18.0,
+        "mean_generated_states": 14.288,
+        "redundancy_ratio": 0.1479,
+        "answer_coverage": 0.9079,
+        "mean_elapsed_ms": 0.124
       },
       "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.6672,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.5792,
         "mean_expanded": 3.0,
         "mean_steps": 4.0,
+        "mean_generated_states": 8.695,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.5792,
-        "mean_elapsed_ms": 0.149
+        "mean_elapsed_ms": 0.127
       },
       "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 5.898,
-        "mean_steps": 17.983,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.8849,
-        "mean_elapsed_ms": 0.441
+        "macro_f1_mean": 0.9323,
+        "macro_f1_std": 0.0048,
+        "macro_precision": 1.0,
+        "macro_recall": 0.9015,
+        "mean_expanded": 5.508,
+        "mean_steps": 18.0,
+        "mean_generated_states": 13.915,
+        "redundancy_ratio": 0.1454,
+        "answer_coverage": 0.9015,
+        "mean_elapsed_ms": 0.354
       }
     },
     "4-hop": {
       "BFS": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.5653,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9,
+        "macro_recall": 0.4724,
         "mean_expanded": 34.25,
         "mean_steps": 35.15,
-        "redundancy_ratio": 1.1489,
+        "mean_generated_states": 93.95,
+        "redundancy_ratio": 0.4459,
         "answer_coverage": 0.4724,
-        "mean_elapsed_ms": 0.229
+        "mean_elapsed_ms": 0.175
       },
       "Manual-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 0.9,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.5653,
+        "macro_f1_std": 0.0,
+        "macro_precision": 0.9,
+        "macro_recall": 0.4724,
         "mean_expanded": 34.25,
         "mean_steps": 35.15,
-        "redundancy_ratio": 1.1419,
+        "mean_generated_states": 93.125,
+        "redundancy_ratio": 0.4452,
         "answer_coverage": 0.4724,
-        "mean_elapsed_ms": 0.332
+        "mean_elapsed_ms": 0.249
       },
       "Legacy-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 4.2,
-        "mean_steps": 5.2,
-        "redundancy_ratio": 0.02,
+        "macro_f1_mean": 0.5899,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.4865,
+        "mean_expanded": 4.0,
+        "mean_steps": 5.0,
+        "mean_generated_states": 12.375,
+        "redundancy_ratio": 0.0,
         "answer_coverage": 0.4865,
-        "mean_elapsed_ms": 0.089
+        "mean_elapsed_ms": 0.059
       },
       "Improved-GA-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.5899,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.4865,
         "mean_expanded": 4.0,
         "mean_steps": 5.0,
+        "mean_generated_states": 12.375,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.4865,
-        "mean_elapsed_ms": 0.088
+        "mean_elapsed_ms": 0.059
       },
       "MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 9.8,
-        "mean_steps": 23.825,
-        "redundancy_ratio": 0.0036,
-        "answer_coverage": 0.8813,
-        "mean_elapsed_ms": 0.426
+        "macro_f1_mean": 0.9333,
+        "macro_f1_std": 0.0069,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8994,
+        "mean_expanded": 8.975,
+        "mean_steps": 24.0,
+        "mean_generated_states": 38.475,
+        "redundancy_ratio": 0.3002,
+        "answer_coverage": 0.8994,
+        "mean_elapsed_ms": 0.278
       },
       "Hybrid-A*": {
+        "deterministic": true,
+        "num_runs": 1,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
+        "macro_f1_mean": 0.5899,
+        "macro_f1_std": 0.0,
+        "macro_precision": 1.0,
+        "macro_recall": 0.4865,
         "mean_expanded": 4.0,
         "mean_steps": 5.0,
+        "mean_generated_states": 12.35,
         "redundancy_ratio": 0.0,
         "answer_coverage": 0.4865,
-        "mean_elapsed_ms": 0.238
+        "mean_elapsed_ms": 0.173
       },
       "Hybrid-MCTS": {
+        "deterministic": false,
+        "num_runs": 5,
         "accuracy_mean": 1.0,
         "accuracy_std": 0.0,
-        "mean_expanded": 9.775,
-        "mean_steps": 23.8,
-        "redundancy_ratio": 0.0,
-        "answer_coverage": 0.8513,
-        "mean_elapsed_ms": 1.205
+        "macro_f1_mean": 0.9079,
+        "macro_f1_std": 0.0086,
+        "macro_precision": 1.0,
+        "macro_recall": 0.8626,
+        "mean_expanded": 9.0,
+        "mean_steps": 24.0,
+        "mean_generated_states": 33.625,
+        "redundancy_ratio": 0.3052,
+        "answer_coverage": 0.8626,
+        "mean_elapsed_ms": 0.765
+      }
+    }
+  },
+  "stress_noisy_open_test": {
+    "description": "1-step dead-end lookahead disabled; intermediate hops open to all real KG relations (distractor edges & genuine dead ends); final hop target relation retained.",
+    "hybrid_weights": {
+      "heuristic": 1.0,
+      "classifier": 0.8,
+      "rules": 0.3
+    },
+    "ga_comparison": {
+      "legacy_saturated": {
+        "val_runs": [
+          {
+            "fitness": 0.78582,
+            "accuracy": 0.9858,
+            "mean_expanded": 9.695,
+            "mean_steps": 10.695,
+            "mean_redundancy": 0.1784
+          },
+          {
+            "fitness": 0.78582,
+            "accuracy": 0.9858,
+            "mean_expanded": 9.773,
+            "mean_steps": 10.773,
+            "mean_redundancy": 0.1801
+          },
+          {
+            "fitness": 0.78582,
+            "accuracy": 0.9858,
+            "mean_expanded": 7.411,
+            "mean_steps": 8.411,
+            "mean_redundancy": 0.1066
+          }
+        ],
+        "best_theta": {
+          "remaining_hops": 7.7181,
+          "next_candidate_log": -5.5175,
+          "out_degree_log": 8.6644,
+          "in_degree_log": -4.3676,
+          "type_rarity": -0.1712
+        },
+        "history": [
+          {
+            "generation": 1,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.72452,
+            "best_acc": 0.9787,
+            "best_expanded": 10.27
+          },
+          {
+            "generation": 2,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.76277,
+            "best_acc": 0.9787,
+            "best_expanded": 10.27
+          },
+          {
+            "generation": 3,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.7691,
+            "best_acc": 0.9787,
+            "best_expanded": 8.496
+          },
+          {
+            "generation": 4,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.77366,
+            "best_acc": 0.9787,
+            "best_expanded": 8.496
+          },
+          {
+            "generation": 5,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.77568,
+            "best_acc": 0.9787,
+            "best_expanded": 8.496
+          },
+          {
+            "generation": 6,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.77416,
+            "best_acc": 0.9787,
+            "best_expanded": 8.496
+          },
+          {
+            "generation": 7,
+            "best_fitness": 0.77872,
+            "mean_fitness": 0.7734,
+            "best_acc": 0.9787,
+            "best_expanded": 8.496
+          },
+          {
+            "generation": 8,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77568,
+            "best_acc": 0.9858,
+            "best_expanded": 8.248
+          },
+          {
+            "generation": 9,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77796,
+            "best_acc": 0.9858,
+            "best_expanded": 7.972
+          },
+          {
+            "generation": 10,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77822,
+            "best_acc": 0.9858,
+            "best_expanded": 7.972
+          },
+          {
+            "generation": 11,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77948,
+            "best_acc": 0.9858,
+            "best_expanded": 7.972
+          },
+          {
+            "generation": 12,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77822,
+            "best_acc": 0.9858,
+            "best_expanded": 7.688
+          },
+          {
+            "generation": 13,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77898,
+            "best_acc": 0.9858,
+            "best_expanded": 7.574
+          },
+          {
+            "generation": 14,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77872,
+            "best_acc": 0.9858,
+            "best_expanded": 7.539
+          },
+          {
+            "generation": 15,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77847,
+            "best_acc": 0.9858,
+            "best_expanded": 7.539
+          },
+          {
+            "generation": 16,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77771,
+            "best_acc": 0.9858,
+            "best_expanded": 7.496
+          },
+          {
+            "generation": 17,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.77974,
+            "best_acc": 0.9858,
+            "best_expanded": 7.482
+          },
+          {
+            "generation": 18,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.78075,
+            "best_acc": 0.9858,
+            "best_expanded": 7.468
+          },
+          {
+            "generation": 19,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.78126,
+            "best_acc": 0.9858,
+            "best_expanded": 7.418
+          },
+          {
+            "generation": 20,
+            "best_fitness": 0.78582,
+            "mean_fitness": 0.7805,
+            "best_acc": 0.9858,
+            "best_expanded": 7.411
+          }
+        ]
+      },
+      "improved_pareto": {
+        "val_runs": [
+          {
+            "fitness": 0.85894,
+            "accuracy": 0.9858,
+            "mean_expanded": 9.652,
+            "mean_steps": 10.652,
+            "mean_redundancy": 0.1762
+          },
+          {
+            "fitness": 0.89373,
+            "accuracy": 0.9716,
+            "mean_expanded": 3.901,
+            "mean_steps": 4.901,
+            "mean_redundancy": 0.0267
+          },
+          {
+            "fitness": 0.8836,
+            "accuracy": 0.9645,
+            "mean_expanded": 4.142,
+            "mean_steps": 5.142,
+            "mean_redundancy": 0.0361
+          }
+        ],
+        "best_theta": {
+          "remaining_hops": 13.9823,
+          "next_candidate_log": -9.2915,
+          "out_degree_log": 6.4932,
+          "in_degree_log": -0.4922,
+          "type_rarity": 3.2736
+        },
+        "history": [
+          {
+            "generation": 1,
+            "best_fitness": 0.85833,
+            "mean_fitness": 0.78639,
+            "best_acc": 0.9574,
+            "best_expanded": 6.511
+          },
+          {
+            "generation": 2,
+            "best_fitness": 0.86594,
+            "mean_fitness": 0.82266,
+            "best_acc": 0.9645,
+            "best_expanded": 6.17
+          },
+          {
+            "generation": 3,
+            "best_fitness": 0.88142,
+            "mean_fitness": 0.85059,
+            "best_acc": 0.9645,
+            "best_expanded": 4.34
+          },
+          {
+            "generation": 4,
+            "best_fitness": 0.88142,
+            "mean_fitness": 0.8548,
+            "best_acc": 0.9645,
+            "best_expanded": 4.34
+          },
+          {
+            "generation": 5,
+            "best_fitness": 0.88142,
+            "mean_fitness": 0.85846,
+            "best_acc": 0.9645,
+            "best_expanded": 4.34
+          },
+          {
+            "generation": 6,
+            "best_fitness": 0.88207,
+            "mean_fitness": 0.87253,
+            "best_acc": 0.9645,
+            "best_expanded": 4.241
+          },
+          {
+            "generation": 7,
+            "best_fitness": 0.88541,
+            "mean_fitness": 0.87681,
+            "best_acc": 0.9645,
+            "best_expanded": 3.986
+          },
+          {
+            "generation": 8,
+            "best_fitness": 0.88614,
+            "mean_fitness": 0.87762,
+            "best_acc": 0.9645,
+            "best_expanded": 3.957
+          },
+          {
+            "generation": 9,
+            "best_fitness": 0.8931,
+            "mean_fitness": 0.87958,
+            "best_acc": 0.9716,
+            "best_expanded": 3.972
+          },
+          {
+            "generation": 10,
+            "best_fitness": 0.89325,
+            "mean_fitness": 0.87949,
+            "best_acc": 0.9716,
+            "best_expanded": 3.957
+          },
+          {
+            "generation": 11,
+            "best_fitness": 0.89325,
+            "mean_fitness": 0.88281,
+            "best_acc": 0.9716,
+            "best_expanded": 3.957
+          },
+          {
+            "generation": 12,
+            "best_fitness": 0.89325,
+            "mean_fitness": 0.88428,
+            "best_acc": 0.9716,
+            "best_expanded": 3.957
+          },
+          {
+            "generation": 13,
+            "best_fitness": 0.89325,
+            "mean_fitness": 0.88303,
+            "best_acc": 0.9716,
+            "best_expanded": 3.957
+          },
+          {
+            "generation": 14,
+            "best_fitness": 0.89325,
+            "mean_fitness": 0.88704,
+            "best_acc": 0.9716,
+            "best_expanded": 3.957
+          },
+          {
+            "generation": 15,
+            "best_fitness": 0.89363,
+            "mean_fitness": 0.88473,
+            "best_acc": 0.9716,
+            "best_expanded": 3.901
+          },
+          {
+            "generation": 16,
+            "best_fitness": 0.89373,
+            "mean_fitness": 0.88114,
+            "best_acc": 0.9716,
+            "best_expanded": 3.901
+          },
+          {
+            "generation": 17,
+            "best_fitness": 0.89373,
+            "mean_fitness": 0.88358,
+            "best_acc": 0.9716,
+            "best_expanded": 3.901
+          },
+          {
+            "generation": 18,
+            "best_fitness": 0.89373,
+            "mean_fitness": 0.88687,
+            "best_acc": 0.9716,
+            "best_expanded": 3.901
+          },
+          {
+            "generation": 19,
+            "best_fitness": 0.89373,
+            "mean_fitness": 0.88462,
+            "best_acc": 0.9716,
+            "best_expanded": 3.901
+          },
+          {
+            "generation": 20,
+            "best_fitness": 0.89373,
+            "mean_fitness": 0.88364,
+            "best_acc": 0.9716,
+            "best_expanded": 3.901
+          }
+        ]
+      }
+    },
+    "test_by_budget": {
+      "20": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.4029,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.3527,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.4029,
+          "macro_recall": 0.3339,
+          "mean_expanded": 15.417,
+          "mean_steps": 15.827,
+          "mean_generated_states": 116.734,
+          "redundancy_ratio": 0.4462,
+          "answer_coverage": 0.3339,
+          "mean_elapsed_ms": 0.135
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.5755,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.4598,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.5755,
+          "macro_recall": 0.4234,
+          "mean_expanded": 12.518,
+          "mean_steps": 13.122,
+          "mean_generated_states": 51.403,
+          "redundancy_ratio": 0.3279,
+          "answer_coverage": 0.4234,
+          "mean_elapsed_ms": 0.136
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.8561,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6135,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.8561,
+          "macro_recall": 0.5486,
+          "mean_expanded": 7.64,
+          "mean_steps": 8.561,
+          "mean_generated_states": 47.144,
+          "redundancy_ratio": 0.1212,
+          "answer_coverage": 0.5486,
+          "mean_elapsed_ms": 0.164
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9281,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6496,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9281,
+          "macro_recall": 0.5739,
+          "mean_expanded": 3.921,
+          "mean_steps": 4.892,
+          "mean_generated_states": 49.237,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5739,
+          "mean_elapsed_ms": 0.174
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9295,
+          "accuracy_std": 0.0138,
+          "macro_f1_mean": 0.7386,
+          "macro_f1_std": 0.0129,
+          "macro_precision": 0.8895,
+          "macro_recall": 0.7088,
+          "mean_expanded": 6.963,
+          "mean_steps": 20.378,
+          "mean_generated_states": 41.678,
+          "redundancy_ratio": 0.2887,
+          "answer_coverage": 0.7088,
+          "mean_elapsed_ms": 0.227
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9424,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6588,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9424,
+          "macro_recall": 0.5822,
+          "mean_expanded": 3.712,
+          "mean_steps": 4.698,
+          "mean_generated_states": 49.029,
+          "redundancy_ratio": 0.0251,
+          "answer_coverage": 0.5822,
+          "mean_elapsed_ms": 0.561
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9612,
+          "accuracy_std": 0.0201,
+          "macro_f1_mean": 0.7715,
+          "macro_f1_std": 0.0184,
+          "macro_precision": 0.9236,
+          "macro_recall": 0.7384,
+          "mean_expanded": 5.122,
+          "mean_steps": 19.678,
+          "mean_generated_states": 33.689,
+          "redundancy_ratio": 0.1637,
+          "answer_coverage": 0.7384,
+          "mean_elapsed_ms": 0.694
+        }
+      },
+      "40": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.5324,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.4588,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.5324,
+          "macro_recall": 0.4323,
+          "mean_expanded": 25.619,
+          "mean_steps": 26.165,
+          "mean_generated_states": 182.612,
+          "redundancy_ratio": 0.4915,
+          "answer_coverage": 0.4323,
+          "mean_elapsed_ms": 0.219
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.6906,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5315,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.6906,
+          "macro_recall": 0.4837,
+          "mean_expanded": 19.288,
+          "mean_steps": 20.007,
+          "mean_generated_states": 86.475,
+          "redundancy_ratio": 0.3719,
+          "answer_coverage": 0.4837,
+          "mean_elapsed_ms": 0.199
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9353,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6528,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9353,
+          "macro_recall": 0.5777,
+          "mean_expanded": 7.885,
+          "mean_steps": 8.885,
+          "mean_generated_states": 49.396,
+          "redundancy_ratio": 0.1188,
+          "answer_coverage": 0.5777,
+          "mean_elapsed_ms": 0.19
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 4.036,
+          "mean_steps": 5.036,
+          "mean_generated_states": 49.928,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.187
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9554,
+          "accuracy_std": 0.0129,
+          "macro_f1_mean": 0.7567,
+          "macro_f1_std": 0.0126,
+          "macro_precision": 0.9113,
+          "macro_recall": 0.725,
+          "mean_expanded": 7.337,
+          "mean_steps": 22.491,
+          "mean_generated_states": 43.804,
+          "redundancy_ratio": 0.295,
+          "answer_coverage": 0.725,
+          "mean_elapsed_ms": 0.246
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.799,
+          "mean_steps": 4.799,
+          "mean_generated_states": 49.59,
+          "redundancy_ratio": 0.0252,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.56
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9712,
+          "accuracy_std": 0.0169,
+          "macro_f1_mean": 0.7779,
+          "macro_f1_std": 0.0185,
+          "macro_precision": 0.932,
+          "macro_recall": 0.7438,
+          "mean_expanded": 5.524,
+          "mean_steps": 21.173,
+          "mean_generated_states": 36.249,
+          "redundancy_ratio": 0.1715,
+          "answer_coverage": 0.7438,
+          "mean_elapsed_ms": 0.738
+        }
+      },
+      "80": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.6403,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5257,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.6403,
+          "macro_recall": 0.4871,
+          "mean_expanded": 40.353,
+          "mean_steps": 41.029,
+          "mean_generated_states": 258.676,
+          "redundancy_ratio": 0.5175,
+          "answer_coverage": 0.4871,
+          "mean_elapsed_ms": 0.253
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.7626,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5691,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.7626,
+          "macro_recall": 0.5133,
+          "mean_expanded": 28.007,
+          "mean_steps": 28.813,
+          "mean_generated_states": 134.64,
+          "redundancy_ratio": 0.3897,
+          "answer_coverage": 0.5133,
+          "mean_elapsed_ms": 0.263
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9353,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6528,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9353,
+          "macro_recall": 0.5777,
+          "mean_expanded": 7.885,
+          "mean_steps": 8.885,
+          "mean_generated_states": 49.396,
+          "redundancy_ratio": 0.1188,
+          "answer_coverage": 0.5777,
+          "mean_elapsed_ms": 0.17
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 4.036,
+          "mean_steps": 5.036,
+          "mean_generated_states": 49.928,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.178
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9626,
+          "accuracy_std": 0.0129,
+          "macro_f1_mean": 0.7639,
+          "macro_f1_std": 0.0126,
+          "macro_precision": 0.9185,
+          "macro_recall": 0.7322,
+          "mean_expanded": 7.358,
+          "mean_steps": 22.973,
+          "mean_generated_states": 44.114,
+          "redundancy_ratio": 0.2946,
+          "answer_coverage": 0.7322,
+          "mean_elapsed_ms": 0.247
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.799,
+          "mean_steps": 4.799,
+          "mean_generated_states": 49.59,
+          "redundancy_ratio": 0.0252,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.551
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9712,
+          "accuracy_std": 0.0169,
+          "macro_f1_mean": 0.7779,
+          "macro_f1_std": 0.0185,
+          "macro_precision": 0.932,
+          "macro_recall": 0.7438,
+          "mean_expanded": 5.56,
+          "mean_steps": 22.036,
+          "mean_generated_states": 36.673,
+          "redundancy_ratio": 0.1723,
+          "answer_coverage": 0.7438,
+          "mean_elapsed_ms": 0.748
+        }
+      },
+      "100": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.6906,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5518,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.6906,
+          "macro_recall": 0.5085,
+          "mean_expanded": 46.295,
+          "mean_steps": 47.022,
+          "mean_generated_states": 285.561,
+          "redundancy_ratio": 0.5214,
+          "answer_coverage": 0.5085,
+          "mean_elapsed_ms": 0.275
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.777,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5799,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.777,
+          "macro_recall": 0.5229,
+          "mean_expanded": 31.748,
+          "mean_steps": 32.568,
+          "mean_generated_states": 150.468,
+          "redundancy_ratio": 0.393,
+          "answer_coverage": 0.5229,
+          "mean_elapsed_ms": 0.288
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9353,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6528,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9353,
+          "macro_recall": 0.5777,
+          "mean_expanded": 7.885,
+          "mean_steps": 8.885,
+          "mean_generated_states": 49.396,
+          "redundancy_ratio": 0.1188,
+          "answer_coverage": 0.5777,
+          "mean_elapsed_ms": 0.164
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 4.036,
+          "mean_steps": 5.036,
+          "mean_generated_states": 49.928,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.169
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9626,
+          "accuracy_std": 0.0129,
+          "macro_f1_mean": 0.7639,
+          "macro_f1_std": 0.0126,
+          "macro_precision": 0.9185,
+          "macro_recall": 0.7322,
+          "mean_expanded": 7.358,
+          "mean_steps": 22.973,
+          "mean_generated_states": 44.114,
+          "redundancy_ratio": 0.2946,
+          "answer_coverage": 0.7322,
+          "mean_elapsed_ms": 0.247
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.799,
+          "mean_steps": 4.799,
+          "mean_generated_states": 49.59,
+          "redundancy_ratio": 0.0252,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.548
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9712,
+          "accuracy_std": 0.0169,
+          "macro_f1_mean": 0.7779,
+          "macro_f1_std": 0.0185,
+          "macro_precision": 0.932,
+          "macro_recall": 0.7438,
+          "mean_expanded": 5.624,
+          "mean_steps": 22.468,
+          "mean_generated_states": 38.033,
+          "redundancy_ratio": 0.1756,
+          "answer_coverage": 0.7438,
+          "mean_elapsed_ms": 0.765
+        }
+      }
+    },
+    "ablation": {
+      "20": {
+        "Hybrid-A* (Full)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9424,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6588,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9424,
+          "macro_recall": 0.5822,
+          "mean_expanded": 3.712,
+          "mean_steps": 4.698,
+          "mean_generated_states": 49.029,
+          "redundancy_ratio": 0.0251,
+          "answer_coverage": 0.5822,
+          "mean_elapsed_ms": 0.553
+        },
+        "w/o Classifier": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9281,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6496,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9281,
+          "macro_recall": 0.5739,
+          "mean_expanded": 3.871,
+          "mean_steps": 4.842,
+          "mean_generated_states": 48.863,
+          "redundancy_ratio": 0.0276,
+          "answer_coverage": 0.5739,
+          "mean_elapsed_ms": 0.211
+        },
+        "w/o Soft Rules": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9353,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6568,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9353,
+          "macro_recall": 0.581,
+          "mean_expanded": 3.849,
+          "mean_steps": 4.827,
+          "mean_generated_states": 49.209,
+          "redundancy_ratio": 0.0275,
+          "answer_coverage": 0.581,
+          "mean_elapsed_ms": 0.544
+        },
+        "w/o Classifier & Rules (Improved-GA-A*)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9281,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6496,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9281,
+          "macro_recall": 0.5739,
+          "mean_expanded": 3.921,
+          "mean_steps": 4.892,
+          "mean_generated_states": 49.237,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5739,
+          "mean_elapsed_ms": 0.212
+        },
+        "w/o Improved GA (Manual h)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.741,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5588,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.741,
+          "macro_recall": 0.5064,
+          "mean_expanded": 8.928,
+          "mean_steps": 9.676,
+          "mean_generated_states": 47.54,
+          "redundancy_ratio": 0.1916,
+          "answer_coverage": 0.5064,
+          "mean_elapsed_ms": 0.359
+        }
+      },
+      "40": {
+        "Hybrid-A* (Full)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.799,
+          "mean_steps": 4.799,
+          "mean_generated_states": 49.59,
+          "redundancy_ratio": 0.0252,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.547
+        },
+        "w/o Classifier": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.978,
+          "mean_steps": 4.978,
+          "mean_generated_states": 49.547,
+          "redundancy_ratio": 0.0276,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.21
+        },
+        "w/o Soft Rules": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.942,
+          "mean_steps": 4.942,
+          "mean_generated_states": 49.878,
+          "redundancy_ratio": 0.0276,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.542
+        },
+        "w/o Classifier & Rules (Improved-GA-A*)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 4.036,
+          "mean_steps": 5.036,
+          "mean_generated_states": 49.928,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.211
+        },
+        "w/o Improved GA (Manual h)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.8345,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6193,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.8345,
+          "macro_recall": 0.5584,
+          "mean_expanded": 12.583,
+          "mean_steps": 13.446,
+          "mean_generated_states": 70.964,
+          "redundancy_ratio": 0.2182,
+          "answer_coverage": 0.5584,
+          "mean_elapsed_ms": 0.473
+        }
+      },
+      "100": {
+        "Hybrid-A* (Full)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.799,
+          "mean_steps": 4.799,
+          "mean_generated_states": 49.59,
+          "redundancy_ratio": 0.0252,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.547
+        },
+        "w/o Classifier": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.978,
+          "mean_steps": 4.978,
+          "mean_generated_states": 49.547,
+          "redundancy_ratio": 0.0276,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.213
+        },
+        "w/o Soft Rules": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 3.942,
+          "mean_steps": 4.942,
+          "mean_generated_states": 49.878,
+          "redundancy_ratio": 0.0276,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.552
+        },
+        "w/o Classifier & Rules (Improved-GA-A*)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9568,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6641,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9568,
+          "macro_recall": 0.5855,
+          "mean_expanded": 4.036,
+          "mean_steps": 5.036,
+          "mean_generated_states": 49.928,
+          "redundancy_ratio": 0.0309,
+          "answer_coverage": 0.5855,
+          "mean_elapsed_ms": 0.213
+        },
+        "w/o Improved GA (Manual h)": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9281,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6599,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9281,
+          "macro_recall": 0.5872,
+          "mean_expanded": 16.187,
+          "mean_steps": 17.165,
+          "mean_generated_states": 94.187,
+          "redundancy_ratio": 0.2253,
+          "answer_coverage": 0.5872,
+          "mean_elapsed_ms": 0.589
+        }
+      }
+    },
+    "hop_breakdown_b100": {
+      "2-hop": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.866,
+          "macro_f1_std": 0.0,
+          "macro_precision": 1.0,
+          "macro_recall": 0.8229,
+          "mean_expanded": 8.3,
+          "mean_steps": 9.3,
+          "mean_generated_states": 15.15,
+          "redundancy_ratio": 0.3822,
+          "answer_coverage": 0.8229,
+          "mean_elapsed_ms": 0.032
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.866,
+          "macro_f1_std": 0.0,
+          "macro_precision": 1.0,
+          "macro_recall": 0.8229,
+          "mean_expanded": 4.325,
+          "mean_steps": 5.325,
+          "mean_generated_states": 10.65,
+          "redundancy_ratio": 0.1604,
+          "answer_coverage": 0.8229,
+          "mean_elapsed_ms": 0.046
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.866,
+          "macro_f1_std": 0.0,
+          "macro_precision": 1.0,
+          "macro_recall": 0.8229,
+          "mean_expanded": 2.8,
+          "mean_steps": 3.8,
+          "mean_generated_states": 9.25,
+          "redundancy_ratio": 0.0803,
+          "answer_coverage": 0.8229,
+          "mean_elapsed_ms": 0.04
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.866,
+          "macro_f1_std": 0.0,
+          "macro_precision": 1.0,
+          "macro_recall": 0.8229,
+          "mean_expanded": 2.1,
+          "mean_steps": 3.1,
+          "mean_generated_states": 8.575,
+          "redundancy_ratio": 0.0072,
+          "answer_coverage": 0.8229,
+          "mean_elapsed_ms": 0.038
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.9932,
+          "macro_f1_std": 0.001,
+          "macro_precision": 1.0,
+          "macro_recall": 0.9883,
+          "mean_expanded": 5.925,
+          "mean_steps": 18.0,
+          "mean_generated_states": 12.725,
+          "redundancy_ratio": 0.3359,
+          "answer_coverage": 0.9883,
+          "mean_elapsed_ms": 0.081
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.866,
+          "macro_f1_std": 0.0,
+          "macro_precision": 1.0,
+          "macro_recall": 0.8229,
+          "mean_expanded": 2.075,
+          "mean_steps": 3.075,
+          "mean_generated_states": 8.525,
+          "redundancy_ratio": 0.0045,
+          "answer_coverage": 0.8229,
+          "mean_elapsed_ms": 0.118
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.9905,
+          "macro_f1_std": 0.0012,
+          "macro_precision": 1.0,
+          "macro_recall": 0.9842,
+          "mean_expanded": 2.5,
+          "mean_steps": 18.0,
+          "mean_generated_states": 9.3,
+          "redundancy_ratio": 0.0416,
+          "answer_coverage": 0.9842,
+          "mean_elapsed_ms": 0.256
+        }
+      },
+      "3-hop": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.7627,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5648,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.7627,
+          "macro_recall": 0.5054,
+          "mean_expanded": 53.0,
+          "mean_steps": 53.763,
+          "mean_generated_states": 227.085,
+          "redundancy_ratio": 0.5594,
+          "answer_coverage": 0.5054,
+          "mean_elapsed_ms": 0.253
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9322,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.613,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9322,
+          "macro_recall": 0.5265,
+          "mean_expanded": 21.424,
+          "mean_steps": 22.407,
+          "mean_generated_states": 73.525,
+          "redundancy_ratio": 0.4196,
+          "answer_coverage": 0.5265,
+          "mean_elapsed_ms": 0.169
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9661,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.6333,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9661,
+          "macro_recall": 0.5453,
+          "mean_expanded": 8.356,
+          "mean_steps": 9.356,
+          "mean_generated_states": 60.898,
+          "redundancy_ratio": 0.1562,
+          "answer_coverage": 0.5453,
+          "mean_elapsed_ms": 0.18
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9322,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5994,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9322,
+          "macro_recall": 0.5114,
+          "mean_expanded": 5.254,
+          "mean_steps": 6.254,
+          "mean_generated_states": 60.915,
+          "redundancy_ratio": 0.0596,
+          "answer_coverage": 0.5114,
+          "mean_elapsed_ms": 0.185
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9864,
+          "accuracy_std": 0.0186,
+          "macro_f1_mean": 0.7403,
+          "macro_f1_std": 0.0113,
+          "macro_precision": 0.9374,
+          "macro_recall": 0.7086,
+          "mean_expanded": 6.695,
+          "mean_steps": 22.308,
+          "mean_generated_states": 50.549,
+          "redundancy_ratio": 0.2652,
+          "answer_coverage": 0.7086,
+          "mean_elapsed_ms": 0.257
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.9322,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5994,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.9322,
+          "macro_recall": 0.5114,
+          "mean_expanded": 4.729,
+          "mean_steps": 5.729,
+          "mean_generated_states": 60.508,
+          "redundancy_ratio": 0.0542,
+          "answer_coverage": 0.5114,
+          "mean_elapsed_ms": 0.596
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.9898,
+          "accuracy_std": 0.0152,
+          "macro_f1_mean": 0.7789,
+          "macro_f1_std": 0.0165,
+          "macro_precision": 0.9565,
+          "macro_recall": 0.7437,
+          "mean_expanded": 5.153,
+          "mean_steps": 18.993,
+          "mean_generated_states": 38.156,
+          "redundancy_ratio": 0.1767,
+          "answer_coverage": 0.7437,
+          "mean_elapsed_ms": 0.775
+        }
+      },
+      "4-hop": {
+        "BFS": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.275,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.2183,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.275,
+          "macro_recall": 0.1988,
+          "mean_expanded": 74.4,
+          "mean_steps": 74.8,
+          "mean_generated_states": 642.225,
+          "redundancy_ratio": 0.6046,
+          "answer_coverage": 0.1988,
+          "mean_elapsed_ms": 0.568
+        },
+        "Manual-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.325,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.245,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.325,
+          "macro_recall": 0.2175,
+          "mean_expanded": 74.4,
+          "mean_steps": 74.8,
+          "mean_generated_states": 403.775,
+          "redundancy_ratio": 0.5864,
+          "answer_coverage": 0.2175,
+          "mean_elapsed_ms": 0.707
+        },
+        "Legacy-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.825,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.4686,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.825,
+          "macro_recall": 0.3802,
+          "mean_expanded": 12.275,
+          "mean_steps": 13.275,
+          "mean_generated_states": 72.575,
+          "redundancy_ratio": 0.1023,
+          "answer_coverage": 0.3802,
+          "mean_elapsed_ms": 0.267
+        },
+        "Improved-GA-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.95,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5578,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.95,
+          "macro_recall": 0.4573,
+          "mean_expanded": 4.175,
+          "mean_steps": 5.175,
+          "mean_generated_states": 75.075,
+          "redundancy_ratio": 0.0123,
+          "answer_coverage": 0.4573,
+          "mean_elapsed_ms": 0.28
+        },
+        "MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.89,
+          "accuracy_std": 0.0418,
+          "macro_f1_mean": 0.5694,
+          "macro_f1_std": 0.0373,
+          "macro_precision": 0.8092,
+          "macro_recall": 0.5108,
+          "mean_expanded": 9.77,
+          "mean_steps": 28.925,
+          "mean_generated_states": 66.01,
+          "redundancy_ratio": 0.2965,
+          "answer_coverage": 0.5108,
+          "mean_elapsed_ms": 0.394
+        },
+        "Hybrid-A*": {
+          "deterministic": true,
+          "num_runs": 1,
+          "accuracy_mean": 0.95,
+          "accuracy_std": 0.0,
+          "macro_f1_mean": 0.5578,
+          "macro_f1_std": 0.0,
+          "macro_precision": 0.95,
+          "macro_recall": 0.4573,
+          "mean_expanded": 4.15,
+          "mean_steps": 5.15,
+          "mean_generated_states": 74.55,
+          "redundancy_ratio": 0.0031,
+          "answer_coverage": 0.4573,
+          "mean_elapsed_ms": 0.938
+        },
+        "Hybrid-MCTS": {
+          "deterministic": false,
+          "num_runs": 5,
+          "accuracy_mean": 0.915,
+          "accuracy_std": 0.0379,
+          "macro_f1_mean": 0.5638,
+          "macro_f1_std": 0.0453,
+          "macro_precision": 0.8279,
+          "macro_recall": 0.5035,
+          "mean_expanded": 9.445,
+          "mean_steps": 32.06,
+          "mean_generated_states": 66.585,
+          "redundancy_ratio": 0.308,
+          "answer_coverage": 0.5035,
+          "mean_elapsed_ms": 1.257
+        }
       }
     }
   }

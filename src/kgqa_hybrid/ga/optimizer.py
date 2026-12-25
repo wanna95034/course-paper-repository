@@ -143,8 +143,16 @@ def optimize_heuristic_ga(
     mutation_rate: float = 0.25,
     tournament_size: int = 3,
     elite_count: int = 2,
+    legacy_step_weight: float = 0.2,
+    expansion_weight: float = 0.22,
+    redundancy_weight: float = 0.08,
 ) -> GARunResult:
-    """Run GA optimization on validation set only (strictly isolating test set)."""
+    """Run GA optimization on validation set only (strictly isolating test set).
+
+    Both legacy_saturated and improved_pareto modes use identical initialization,
+    ranking, tournament selection, crossover, mutation, and elitism so the comparison
+    isolates saturated vs non-saturated fitness design fairly.
+    """
     rng = random.Random(seed)
     population = [_random_theta(rng) for _ in range(population_size)]
     history: list[dict[str, Any]] = []
@@ -164,16 +172,21 @@ def optimize_heuristic_ga(
                     val_gold,
                     budget=budget,
                     mode=mode,
+                    legacy_step_weight=legacy_step_weight,
+                    expansion_weight=expansion_weight,
+                    redundancy_weight=redundancy_weight,
                 ),
             )
             for ind in population
         ]
-        # Notice: legacy mode intentionally uses raw fitness without expansion tie-break to demonstrate saturation;
-        # improved mode naturally ranks by smooth non-saturated fitness
-        scored.sort(key=lambda item: item[1].fitness, reverse=True)
+        # Identical ranking rule across both modes (primary: fitness desc; secondary: fewer expanded nodes)
+        scored.sort(key=lambda item: (round(item[1].fitness, 8), -item[1].mean_expanded), reverse=True)
 
         gen_best_ind, gen_best_eval = scored[0]
-        if best_eval is None or gen_best_eval.fitness > best_eval.fitness:
+        if best_eval is None or (
+            (round(gen_best_eval.fitness, 8), -gen_best_eval.mean_expanded)
+            > (round(best_eval.fitness, 8), -best_eval.mean_expanded)
+        ):
             best_ind = dict(gen_best_ind)
             best_eval = gen_best_eval
 
@@ -189,8 +202,14 @@ def optimize_heuristic_ga(
 
         next_pop: list[dict[str, float]] = [dict(scored[i][0]) for i in range(min(elite_count, len(scored)))]
         while len(next_pop) < population_size:
-            p1 = max(rng.sample(scored, k=min(tournament_size, len(scored))), key=lambda s: s[1].fitness)[0]
-            p2 = max(rng.sample(scored, k=min(tournament_size, len(scored))), key=lambda s: s[1].fitness)[0]
+            p1 = max(
+                rng.sample(scored, k=min(tournament_size, len(scored))),
+                key=lambda s: (round(s[1].fitness, 8), -s[1].mean_expanded),
+            )[0]
+            p2 = max(
+                rng.sample(scored, k=min(tournament_size, len(scored))),
+                key=lambda s: (round(s[1].fitness, 8), -s[1].mean_expanded),
+            )[0]
             child = _crossover(p1, p2, rng) if rng.random() < crossover_rate else dict(p1)
             child = _mutate(child, rng, rate=mutation_rate)
             next_pop.append(child)

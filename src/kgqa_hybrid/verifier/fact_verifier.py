@@ -21,7 +21,28 @@ ABSTENTION_PATTERNS = (
     "保守拒答",
     "无法从现有",
     "缺乏足够证据",
+    "缺乏依据",
+    "缺乏足够依据",
     "图谱中未找到",
+    "无法确认",
+    "无法回答",
+    "无法核实",
+    "予以拒答",
+    "选择拒答",
+    "明确拒答",
+    "并拒答",
+    "因此拒答",
+)
+
+LEAD_NO_EVIDENCE_HINTS = (
+    "无关",
+    "不相关",
+    "未找到",
+    "未涉及",
+    "没有关于",
+    "未包含关于",
+    "并未包含",
+    "不了解",
 )
 
 
@@ -33,8 +54,25 @@ def split_atomic_claims(text: str) -> list[str]:
 
 
 def is_abstention_text(text: str) -> bool:
+    """Classify text as an abstention only if it is short (<90 chars) with abstention wording
+    OR its lead sentence explicitly abstains / declares lack of relevant evidence.
+    Long factual answers with a trailing caveat (e.g., '...但摘要未提及细节') are NOT abstentions.
+    """
     t = (text or "").strip()
-    return any(p in t for p in ABSTENTION_PATTERNS)
+    if not t:
+        return False
+    if not any(p in t for p in ABSTENTION_PATTERNS):
+        return False
+    if len(t) < 90:
+        return True
+    first_sent = re.split(r"[。！？\n]+", t, maxsplit=1)[0].strip()
+    if any(p in first_sent for p in ABSTENTION_PATTERNS):
+        return True
+    if any(p in t[:60] for p in ABSTENTION_PATTERNS):
+        return True
+    if any(h in first_sent for h in LEAD_NO_EVIDENCE_HINTS):
+        return True
+    return False
 
 
 @dataclass

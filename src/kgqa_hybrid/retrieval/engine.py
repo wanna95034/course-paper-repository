@@ -93,9 +93,10 @@ class ContrastiveCrossReranker(nn.Module):
     def __init__(
         self,
         model_name: str = "BAAI/bge-reranker-base",
-        temperature: float = 0.1,
+        temperature: float = 0.20,
         margin: float = 0.30,
-        bce_weight: float = 0.60,
+        bce_weight: float = 0.80,
+        label_smoothing: float = 0.05,
         gradient_checkpointing: bool = False,
     ) -> None:
         super().__init__()
@@ -103,6 +104,7 @@ class ContrastiveCrossReranker(nn.Module):
         self.temperature = float(temperature)
         self.margin = float(margin)
         self.bce_weight = float(bce_weight)
+        self.label_smoothing = float(label_smoothing)
         self.encoder = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=1)
         if gradient_checkpointing and hasattr(self.encoder, "gradient_checkpointing_enable"):
             self.encoder.gradient_checkpointing_enable()
@@ -121,8 +123,9 @@ class ContrastiveCrossReranker(nn.Module):
         neg_p = probs[:, 1:]
         loss_margin = F.relu(self.margin - (pos_p - neg_p)).mean()
 
-        bce_labels = torch.zeros_like(logits_grouped)
-        bce_labels[:, 0] = 1.0
+        eps = self.label_smoothing
+        bce_labels = torch.full_like(logits_grouped, eps)
+        bce_labels[:, 0] = 1.0 - eps
         pos_weight = torch.tensor([1.5], device=logits_grouped.device)
         loss_bce = F.binary_cross_entropy_with_logits(logits_grouped, bce_labels, pos_weight=pos_weight)
 

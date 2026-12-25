@@ -24,6 +24,10 @@ search:
     classifier: 0.35
     rules: 0.25
     llm_node: 0.0
+  stress_hybrid_weights:
+    heuristic: 1.0
+    classifier: 0.80
+    rules: 0.30
 
 ga:
   population_size: 28
@@ -40,16 +44,25 @@ ga:
 
 calibration:
   feat_dim: 768
-  lfcu_reduction: 4
+  lfcu_reduction: 8
+  lfcu_residual_scale: 0.12
+  lfcu_dropout: 0.30
   tukey_lambda: 0.5
   top_k: 4
   dc_alpha: 0.5
   shrinkage: 0.05
+  gaussian_num_samples: 40
+  gaussian_cov_shrinkage: 0.25
+  gaussian_ridge_reg: 1.0
+  linking_blend: 0.05
   align_weight: 0.15
   var_weight: 0.5
+  id_anchor_weight: 1.2
   temperature: 12.0
-  epochs: 25
-  lr: 5.0e-4
+  epochs: 8
+  episodes_per_epoch: 30
+  lr: 2.0e-4
+  weight_decay: 1.0e-2
 
 retrieval:
   encoder_model: "BAAI/bge-base-zh-v1.5"

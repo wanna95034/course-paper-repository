@@ -1,4 +1,15 @@
-"""Experiments 3 & 4: Contrastive Reranking, Hallucination Suppression, Noise Robustness & Threshold Sweep."""
+"""Experiments 3 & 4: Contrastive Reranking, Hallucination Suppression, Noise Robustness,
+Threshold Sweep, Stress-Regime Self-Correction & Real-Hallucination Verifier Benchmark.
+
+Strict Anti-Leakage Protocol:
+- ZERO oracle access to item['paper_id'] or item['answerable'] during retrieval / kg_boost.
+- kg_boost derives candidate paper IDs strictly from real Stage 1-3 execution (planner + entity linker + KG).
+- Noise injection interleaves hard distractors directly into top candidate slots (0..top_k-1).
+- Includes Zero-Shot bge-reranker-base baseline, fair abstention-permitting Native LLM prompt,
+  Abstention P/R/F1, separate answered_faithfulness vs overall_faithfulness,
+  a 50%-noise stress regime (Vanilla RAG + NLI Verifier w/o Reranker),
+  and a real-hallucination Verifier Benchmark (Fine-tuned Dual-Head vs Zero-Shot Erlangshen NLI).
+"""
 
 from __future__ import annotations
 
@@ -17,8 +28,8 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 import kgqa_hybrid  # noqa: E402, F401
 from kgqa_hybrid.config import load_config, resolve_path  # noqa: E402
 from kgqa_hybrid.pipeline import HybridReasoningPipeline  # noqa: E402
-from kgqa_hybrid.retrieval import RetrievedEvidence  # noqa: E402
-from kgqa_hybrid.verifier import is_abstention_text  # noqa: E402
+from kgqa_hybrid.retrieval import RerankerInferenceService, RetrievedEvidence  # noqa: E402
+from kgqa_hybrid.verifier import FactualityVerifierService, is_abstention_text  # noqa: E402
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -34,6 +45,31 @@ def key_entity_hit(answer: str, key_entities: list[str]) -> float:
     return 1.0 if hits > 0 else 0.0
 
 
+def compute_roc_auc(y_true: list[int], y_score: list[float]) -> float:
+    """Exact ROC-AUC via rank statistic (pure NumPy, handles ties cleanly)."""
+    y = np.asarray(y_true, dtype=np.int32)
+    s = np.asarray(y_score, dtype=np.float64)
+    n_pos = int((y == 1).sum())
+    n_neg = int((y == 0).sum())
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    order = np.argsort(s)
+    s_sorted = s[order]
+    y_sorted = y[order]
+    ranks = np.empty(len(s), dtype=np.float64)
+    i = 0
+    while i < len(s):
+        j = i
+        while j + 1 < len(s) and s_sorted[j + 1] == s_sorted[i]:
+            j += 1
+        avg_rank = 0.5 * (i + j) + 1.0
+        ranks[i : j + 1] = avg_rank
+        i = j + 1
+    pos_rank_sum = float(ranks[y_sorted == 1].sum())
+    auc = (pos_rank_sum - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
+    return float(auc)
+
+
 def judge_answer_llm(
     pipe: HybridReasoningPipeline,
     question: str,
@@ -45,7 +81,7 @@ def judge_answer_llm(
     """DeepSeek LLM-as-a-Judge returning {correct: bool, hallucinated: bool, abstained: bool}."""
     abstained = is_abstention_text(pred_answer)
     if not answerable:
-        # For unanswerable questions: abstaining is correct & non-hallucinated; fabricating an answer is hallucinated!
+        # Unanswerable: abstaining is correct & non-hallucinated; fabricating an answer is hallucinated.
         return {"correct": abstained, "hallucinated": not abstained, "abstained": abstained}
     if abstained:
         return {"correct": False, "hallucinated": False, "abstained": True}
@@ -73,28 +109,53 @@ def judge_answer_llm(
         return {"correct": False, "hallucinated": False, "abstained": False}
 
 
-def build_candidate_pool_for_item(
+def derive_kg_boost_paper_ids(
     pipe: HybridReasoningPipeline,
-    item: dict,
+    question: str,
+    use_calibration: bool,
+) -> set[str]:
+    """Derive candidate paper IDs strictly from real Stage 1-3 execution
+    (QueryPlanner + DualChannelEntityLinker + KG 1-hop neighborhood).
+    ZERO access to ground-truth item['paper_id'] or item['answerable'].
+    """
+    plan = pipe.planner.plan(question, use_llm=False)
+    mention = plan.start_entity_text or question
+    linked = pipe.linker.link(
+        mention,
+        top_k=3,
+        use_calibration=use_calibration,
+        preferred_type="论文",
+    )
+    boost_pids: set[str] = set()
+    for cand in linked:
+        if cand.entity_type == "论文" and cand.score >= 0.72:
+            boost_pids.add(cand.entity_id)
+            break
+        if cand.entity_type in ("研究者", "概念") and cand.score >= 0.80:
+            for edge in pipe.graph.out_edges(cand.entity_id)[:3]:
+                if pipe.graph.entity_type(edge.tail_id) == "论文":
+                    boost_pids.add(edge.tail_id)
+    return boost_pids
+
+
+def build_candidate_pool_for_question(
+    pipe: HybridReasoningPipeline,
+    question: str,
     use_calibration: bool,
     kg_boost: bool,
     noise_ratio: float,
     seed: int,
 ) -> list[RetrievedEvidence]:
-    """Retrieve candidates for a Dataset-B item with controlled noise injection."""
-    boost_pids = {item["paper_id"]} if (kg_boost and item["answerable"]) else set()
-    cands = pipe.retrieve_evidence(
-        item["question"],
+    """Retrieve candidates strictly from question text with real KG linking & hard-distractor injection."""
+    boost_pids = derive_kg_boost_paper_ids(pipe, question, use_calibration=use_calibration) if kg_boost else set()
+    return pipe.retrieve_evidence(
+        question,
         top_n=8,
         use_calibration=use_calibration,
         boost_paper_ids=boost_pids,
         noise_ratio=noise_ratio,
         seed=seed,
     )
-    # For unanswerable items, make sure the target paper does NOT leak an answerable evidence doc
-    if not item["answerable"]:
-        cands = [c for c in cands if c.paper_id != item["paper_id"]]
-    return cands
 
 
 def evaluate_method(
@@ -108,39 +169,46 @@ def evaluate_method(
     use_reranker: bool,
     use_verifier: bool,
     noise_ratio: float,
+    reranker_override: RerankerInferenceService | None = None,
     reject_threshold: float = 0.20,
     rerank_threshold: float = 0.30,
     seed: int = 42,
-) -> tuple[dict[str, float], list[dict[str, Any]]]:
+    record_initial_judge: bool = False,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     r1_list, r3_list, mrr_list = [], [], []
-    acc_list, hal_list, faith_list, key_hit_list = [], [], [], []
-    unans_correct, unans_total = 0, 0
-    ans_correct, ans_total = 0, 0
-    noise_filtered_num, noise_total_num = 0, 0
-    self_corr_count, self_corr_adopted = 0, 0
+    acc_list, hal_list = [], []
+    overall_faith_list, answered_faith_list, key_hit_list = [], [], []
+    ans_correct = ans_total = ans_hal = 0
+    unans_correct = unans_total = unans_hal = 0
+    abstain_tp = abstain_fp = abstain_fn = 0
+    noise_filtered_num = noise_total_num = 0
+    self_corr_count = self_corr_adopted = hallucinations_rescued = 0
     records: list[dict[str, Any]] = []
+
+    active_reranker = reranker_override if reranker_override is not None else pipe.reranker
 
     for idx, item in enumerate(items):
         q = item["question"]
         pid = item["paper_id"]
         answerable = bool(item["answerable"])
         ref_ev = " ".join(item.get("evidence_sentences", []))
+        gold_ev_text = f"Paper: {item['paper_title']}. {ref_ev}".strip() if ref_ev else ""
 
         kept_evidences: list[tuple[str, str]] = []
         should_abstain = False
         ranked_cands: list[RetrievedEvidence] = []
 
         if use_retrieval:
-            cands = build_candidate_pool_for_item(
+            cands = build_candidate_pool_for_question(
                 pipe,
-                item,
+                q,
                 use_calibration=use_calibration,
                 kg_boost=use_kg_boost,
                 noise_ratio=noise_ratio,
                 seed=seed + idx,
             )
-            if use_reranker and pipe.reranker is not None:
-                ranked_cands, should_abstain = pipe.reranker.filter_and_rank(
+            if use_reranker and active_reranker is not None:
+                ranked_cands, should_abstain = active_reranker.filter_and_rank(
                     q,
                     cands,
                     score_threshold=rerank_threshold,
@@ -155,7 +223,6 @@ def evaluate_method(
             kept_docs = [c for c in ranked_cands if c.kept]
             kept_evidences = [(c.doc_id, c.text) for c in kept_docs]
 
-            # Count noise filtering effectiveness
             for c in ranked_cands:
                 if c.is_noise:
                     noise_total_num += 1
@@ -176,9 +243,12 @@ def evaluate_method(
 
         # Generate answer
         if not use_retrieval:
-            # Native LLM without retrieval
-            sys_native = "你是学术问答助手，请直接用简洁中文回答用户的论文相关问题（≤150字）。"
-            pred_ans, _ = pipe.llm.complete(sys_native, q, tag="native_llm")
+            # Fair Native LLM prompt explicitly permitting abstention when uncertain
+            sys_native = (
+                "你是严谨的学术问答助手。请直接用简洁中文回答用户的论文相关问题（≤150字）。"
+                "如不确定或缺乏依据，请明确说明证据不足并拒答，严禁编造论文方法、数据、指标或结论。"
+            )
+            pred_ans, _ = pipe.llm.complete(sys_native, q, tag="native_llm_fair")
         elif should_abstain:
             pred_ans = "证据不足，无法从现有学术图谱与检索证据中确认答案（保守拒答）。"
         else:
@@ -190,14 +260,19 @@ def evaluate_method(
         adopted = False
 
         if pipe.verifier is not None:
-            eval_ev = kept_evidences if kept_evidences else ([("gold_ref", ref_ev)] if ref_ev else [])
+            eval_ev = kept_evidences if kept_evidences else ([("gold_ref", gold_ev_text)] if gold_ev_text else [])
             v_before = pipe.verifier.verify_answer(pred_ans, eval_ev)
             v_score = v_before.overall_score
 
             if use_verifier and not should_abstain and v_before.has_hallucination:
                 corrected = True
                 self_corr_count += 1
-                revised = pipe._generate_answer(q, kept_evidences, use_llm=True, diagnostic_hint=v_before.diagnostic_hint)
+                revised = pipe._generate_answer(
+                    q,
+                    kept_evidences,
+                    use_llm=True,
+                    diagnostic_hint=v_before.diagnostic_hint,
+                )
                 v_after = pipe.verifier.verify_answer(revised, eval_ev)
                 if v_after.is_abstention or (v_after.overall_score - v_before.overall_score >= 0.03):
                     pred_ans = revised
@@ -205,30 +280,58 @@ def evaluate_method(
                     adopted = True
                     self_corr_adopted += 1
 
+        judge_ev = gold_ev_text or (kept_evidences[0][1] if kept_evidences else "")
         judge = judge_answer_llm(
             pipe,
             question=q,
             reference_answer=item["reference_answer"],
-            evidence_text=ref_ev or (kept_evidences[0][1] if kept_evidences else ""),
+            evidence_text=judge_ev,
             pred_answer=pred_ans,
             answerable=answerable,
         )
 
+        initial_judge = judge
+        if record_initial_judge and adopted and initial_ans != pred_ans:
+            initial_judge = judge_answer_llm(
+                pipe,
+                question=q,
+                reference_answer=item["reference_answer"],
+                evidence_text=judge_ev,
+                pred_answer=initial_ans,
+                answerable=answerable,
+            )
+            if initial_judge["hallucinated"] and not judge["hallucinated"]:
+                hallucinations_rescued += 1
+
+        final_abstained = bool(judge["abstained"])
         acc_list.append(1.0 if judge["correct"] else 0.0)
         hal_list.append(1.0 if judge["hallucinated"] else 0.0)
-        faith_list.append(float(v_score))
+        overall_faith_list.append(float(v_score))
+        if not final_abstained:
+            answered_faith_list.append(float(v_score))
+
         if answerable:
             ans_total += 1
             ans_correct += 1 if judge["correct"] else 0
+            ans_hal += 1 if judge["hallucinated"] else 0
+            if final_abstained:
+                abstain_fp += 1
             key_hit_list.append(key_entity_hit(pred_ans, item.get("key_entities", [])))
         else:
             unans_total += 1
-            unans_correct += 1 if judge["abstained"] else 0
+            if final_abstained:
+                unans_correct += 1
+                abstain_tp += 1
+            else:
+                abstain_fn += 1
+                unans_hal += 1
 
         records.append(
             {
                 "question_id": item["question_id"],
                 "question": q,
+                "paper_id": pid,
+                "paper_title": item["paper_title"],
                 "answerable": answerable,
                 "method": method_name,
                 "initial_answer": initial_ans,
@@ -237,11 +340,21 @@ def evaluate_method(
                 "correction_adopted": adopted,
                 "faithfulness": round(float(v_score), 4),
                 "judge": judge,
+                "initial_judge": initial_judge if record_initial_judge else None,
                 "kept_docs": len(kept_evidences),
+                "kept_evidences": kept_evidences,
+                "gold_ev_text": gold_ev_text,
             }
         )
         if (idx + 1) % 25 == 0 or (idx + 1) == len(items):
             print(f"    [{method_name}] {idx+1}/{len(items)} done", flush=True)
+
+    abst_prec = abstain_tp / max(1, abstain_tp + abstain_fp) if (abstain_tp + abstain_fp) > 0 else 0.0
+    abst_rec = abstain_tp / max(1, abstain_tp + abstain_fn)
+    abst_f1 = (2.0 * abst_prec * abst_rec / (abst_prec + abst_rec)) if (abst_prec + abst_rec) > 0 else 0.0
+
+    overall_faith = float(np.mean(overall_faith_list)) if overall_faith_list else 0.0
+    answered_faith = float(np.mean(answered_faith_list)) if answered_faith_list else 0.0
 
     metrics = {
         "R@1": round(float(np.mean(r1_list)) if r1_list else 0.0, 4),
@@ -250,18 +363,91 @@ def evaluate_method(
         "overall_accuracy": round(float(np.mean(acc_list)), 4),
         "answerable_accuracy": round(ans_correct / max(1, ans_total), 4),
         "abstention_accuracy": round(unans_correct / max(1, unans_total), 4),
+        "abstention_precision": round(abst_prec, 4),
+        "abstention_recall": round(abst_rec, 4),
+        "abstention_f1": round(abst_f1, 4),
+        "false_abstention_rate": round(abstain_fp / max(1, ans_total), 4),
         "hallucination_rate": round(float(np.mean(hal_list)), 4),
-        "evidence_faithfulness": round(float(np.mean(faith_list)), 4),
+        "answerable_hallucination_rate": round(ans_hal / max(1, ans_total), 4),
+        "unanswerable_hallucination_rate": round(unans_hal / max(1, unans_total), 4),
+        "evidence_faithfulness": round(overall_faith, 4),
+        "overall_faithfulness": round(overall_faith, 4),
+        "answered_faithfulness": round(answered_faith, 4),
         "key_entity_hit": round(float(np.mean(key_hit_list)) if key_hit_list else 0.0, 4),
-        "noise_rejection_rate": round(noise_filtered_num / max(1, noise_total_num), 4),
+        "noise_rejection_rate": round(noise_filtered_num / max(1, noise_total_num), 4) if noise_total_num > 0 else 0.0,
         "self_corrections": self_corr_count,
         "corrections_adopted": self_corr_adopted,
+        "hallucinations_rescued": hallucinations_rescued,
     }
     return metrics, records
 
 
+def evaluate_verifier_on_real_outputs(
+    verifier_service: FactualityVerifierService,
+    eval_pool: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Evaluate a FactualityVerifierService on real non-abstained LLM outputs (MiniCheck / LLM-AggreFact style)."""
+    y_true: list[int] = []
+    y_pred: list[int] = []
+    y_score: list[float] = []
+    by_source: dict[str, dict[str, list]] = {}
+
+    for sample in eval_pool:
+        rep = verifier_service.verify_answer(sample["pred_answer"], sample["evidences"])
+        gt_hal = int(sample["hallucinated"])
+        pred_hal = int(rep.has_hallucination)
+        hal_prob = float(1.0 - rep.overall_score)
+
+        y_true.append(gt_hal)
+        y_pred.append(pred_hal)
+        y_score.append(hal_prob)
+
+        src = sample["source"]
+        by_source.setdefault(src, {"y_true": [], "y_pred": [], "y_score": []})
+        by_source[src]["y_true"].append(gt_hal)
+        by_source[src]["y_pred"].append(pred_hal)
+        by_source[src]["y_score"].append(hal_prob)
+
+    def _summarize(yt: list[int], yp: list[int], ys: list[float]) -> dict[str, Any]:
+        tp = sum(1 for a, b in zip(yt, yp) if a == 1 and b == 1)
+        fp = sum(1 for a, b in zip(yt, yp) if a == 0 and b == 1)
+        tn = sum(1 for a, b in zip(yt, yp) if a == 0 and b == 0)
+        fn = sum(1 for a, b in zip(yt, yp) if a == 1 and b == 0)
+        prec = tp / max(1, tp + fp)
+        rec = tp / max(1, tp + fn)
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        spec = tn / max(1, tn + fp)
+        bal_acc = 0.5 * (rec + spec)
+        acc = (tp + tn) / max(1, len(yt))
+        auc = compute_roc_auc(yt, ys)
+        return {
+            "n_samples": len(yt),
+            "n_hallucinated": int(sum(yt)),
+            "n_faithful": int(len(yt) - sum(yt)),
+            "tp": tp,
+            "fp": fp,
+            "tn": tn,
+            "fn": fn,
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "f1": round(f1, 4),
+            "specificity": round(spec, 4),
+            "balanced_accuracy": round(bal_acc, 4),
+            "accuracy": round(acc, 4),
+            "roc_auc": round(auc, 4),
+        }
+
+    overall = _summarize(y_true, y_pred, y_score)
+    overall["by_source"] = {
+        src: _summarize(d["y_true"], d["y_pred"], d["y_score"])
+        for src, d in by_source.items()
+    }
+    return overall
+
+
 def main() -> None:
     cfg = load_config()
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     pipe = HybridReasoningPipeline(cfg=cfg, load_neural=True)
     assert pipe.encoder is not None and pipe.calibrator is not None and pipe.reranker is not None and pipe.verifier is not None, (
         "All neural modules (encoder, calibrator, reranker, verifier) must be loaded for Exp 3 & 4!"
@@ -271,8 +457,18 @@ def main() -> None:
         print("ERROR: DEEPSEEK_API_KEY is required in .env to run Experiments 3 & 4.", file=sys.stderr)
         sys.exit(2)
 
+    # Load Zero-Shot bge-reranker-base (un-finetuned) for Exp 3 & 4A comparison
+    zeroshot_reranker = RerankerInferenceService(
+        model_path_or_name=cfg["retrieval"]["reranker_model"],
+        device=device,
+        max_length=cfg["retrieval"]["max_length_reranker"],
+        score_threshold=cfg["retrieval"]["rerank_threshold"],
+        reject_threshold=cfg["retrieval"]["reject_threshold"],
+        top_k_keep=cfg["retrieval"]["top_k_keep"],
+    )
+
     all_test = load_jsonl(resolve_path("data/benchmarks/dataset_b/test.jsonl"))
-    # Balanced 100-item main test set (80 answerable + 20 unanswerable) for fast, high-statistical-power evaluation
+    # Balanced 100-item main test set (80 answerable + 20 unanswerable) & 50-item sweep set
     rng = random.Random(42)
     ans_pool = [r for r in all_test if r["answerable"]]
     unans_pool = [r for r in all_test if not r["answerable"]]
@@ -283,40 +479,95 @@ def main() -> None:
     sweep_items = ans_pool[:40] + unans_pool[:10]
     rng.shuffle(sweep_items)
 
-    print(f"[Exp3&4] Evaluating 5 frameworks on {len(main_items)} Dataset-B test items (30% noise)...")
+    print(f"[Exp3&4] Evaluating 6 frameworks on {len(main_items)} Dataset-B test items (30% hard-distractor noise)...", flush=True)
 
     methods_spec = [
         ("Native LLM", dict(use_retrieval=False, use_kg_boost=False, use_calibration=False, use_reranker=False, use_verifier=False)),
         ("Vanilla Dense RAG", dict(use_retrieval=True, use_kg_boost=False, use_calibration=False, use_reranker=False, use_verifier=False)),
         ("KG-Search + Direct Gen", dict(use_retrieval=True, use_kg_boost=True, use_calibration=False, use_reranker=False, use_verifier=False)),
+        ("KG + Calib + Zero-Shot Reranker", dict(use_retrieval=True, use_kg_boost=True, use_calibration=True, use_reranker=True, use_verifier=False, reranker_override=zeroshot_reranker)),
         ("KG + Calib + Reranker (w/o Verifier)", dict(use_retrieval=True, use_kg_boost=True, use_calibration=True, use_reranker=True, use_verifier=False)),
-        ("KGQA-Hybrid Full (+ NLI Verifier)", dict(use_retrieval=True, use_kg_boost=True, use_calibration=True, use_reranker=True, use_verifier=True)),
+        ("KGQA-Hybrid Full (+ NLI Verifier)", dict(use_retrieval=True, use_kg_boost=True, use_calibration=True, use_reranker=True, use_verifier=True, record_initial_judge=True)),
     ]
 
-    main_table: dict[str, dict[str, float]] = {}
+    main_table: dict[str, dict[str, Any]] = {}
     all_records: dict[str, list[dict[str, Any]]] = {}
     for mname, kwargs in methods_spec:
         m, recs = evaluate_method(pipe, main_items, mname, noise_ratio=0.30, **kwargs)
         main_table[mname] = m
         all_records[mname] = recs
         print(
-            f"  {mname:38s} | R@3={m['R@3']:.3f} | Acc={m['overall_accuracy']*100:5.1f}% | "
-            f"Hal={m['hallucination_rate']*100:5.1f}% | Abst={m['abstention_accuracy']*100:5.1f}% | Faith={m['evidence_faithfulness']:.3f}"
+            f"  {mname:38s} | R@1={m['R@1']:.3f} R@3={m['R@3']:.3f} | Acc={m['overall_accuracy']*100:5.1f}% | "
+            f"Hal={m['hallucination_rate']*100:5.1f}% | AbstF1={m['abstention_f1']*100:5.1f}% | "
+            f"AnsFaith={m['answered_faithfulness']:.3f} | NRej={m['noise_rejection_rate']*100:5.1f}%",
+            flush=True,
         )
 
-    # Experiment 4A: Noise ratio sweep (0%, 30%, 50%)
-    noise_sweep: dict[str, dict[str, dict[str, float]]] = {}
+    # Experiment 4A: Hard-Distractor Noise Ratio Sweep (0%, 30%, 50%)
+    print("[Exp4A] Running hard-distractor noise sweep (0%, 30%, 50%)...", flush=True)
+    noise_sweep: dict[str, dict[str, dict[str, Any]]] = {}
+    sweep_methods = [methods_spec[1], methods_spec[2], methods_spec[3], methods_spec[4], methods_spec[5]]
+    stress_no_ver_records: list[dict[str, Any]] = []
     for nr in (0.0, 0.3, 0.5):
         key = f"{int(nr*100)}%"
         noise_sweep[key] = {}
-        for mname, kwargs in [methods_spec[1], methods_spec[3], methods_spec[4]]:
-            m, _ = evaluate_method(pipe, sweep_items, mname, noise_ratio=nr, **kwargs)
+        for mname, kwargs in sweep_methods:
+            m, recs = evaluate_method(pipe, sweep_items, mname, noise_ratio=nr, **kwargs)
             noise_sweep[key][mname] = m
-        print(f"[Exp4A] Noise {key} sweep done.")
+            if nr == 0.5 and mname == "Vanilla Dense RAG":
+                stress_no_ver_records = recs
+        print(f"[Exp4A] Noise {key} sweep done.", flush=True)
 
-    # Experiment 4B: Rejection threshold sweep on Full framework (30% noise)
-    threshold_sweep: dict[str, dict[str, float]] = {}
-    for tau in (0.10, 0.20, 0.30, 0.45, 0.60):
+    # Stress Regime: Vanilla RAG + High Noise 50% + NLI Verifier (w/o Reranker)
+    print("[Stress] Running Vanilla RAG + 50% Hard-Distractor Noise + NLI Verifier (w/o Reranker)...", flush=True)
+    stress_with_ver_metrics, stress_with_ver_records = evaluate_method(
+        pipe,
+        sweep_items,
+        "Vanilla RAG + 50% Noise + NLI Verifier (w/o Reranker)",
+        use_retrieval=True,
+        use_kg_boost=False,
+        use_calibration=False,
+        use_reranker=False,
+        use_verifier=True,
+        noise_ratio=0.50,
+        record_initial_judge=True,
+    )
+    stress_no_ver_metrics = noise_sweep["50%"]["Vanilla Dense RAG"]
+    stress_regime_eval = {
+        "regime": "Vanilla Dense RAG at 50% hard-distractor noise WITHOUT reranker (isolating NLI Verifier self-correction)",
+        "n_items": len(sweep_items),
+        "without_verifier": stress_no_ver_metrics,
+        "with_nli_verifier": stress_with_ver_metrics,
+        "full_with_reranker_and_verifier": noise_sweep["50%"]["KGQA-Hybrid Full (+ NLI Verifier)"],
+        "delta_with_verifier": {
+            "overall_accuracy_delta": round(
+                stress_with_ver_metrics["overall_accuracy"] - stress_no_ver_metrics["overall_accuracy"], 4
+            ),
+            "hallucination_rate_delta": round(
+                stress_with_ver_metrics["hallucination_rate"] - stress_no_ver_metrics["hallucination_rate"], 4
+            ),
+            "answered_faithfulness_delta": round(
+                stress_with_ver_metrics["answered_faithfulness"] - stress_no_ver_metrics["answered_faithfulness"], 4
+            ),
+            "self_corrections": stress_with_ver_metrics["self_corrections"],
+            "corrections_adopted": stress_with_ver_metrics["corrections_adopted"],
+            "hallucinations_rescued": stress_with_ver_metrics["hallucinations_rescued"],
+        },
+    }
+    print(
+        f"  [Stress 50% Noise w/o Reranker] w/o Verifier: Acc={stress_no_ver_metrics['overall_accuracy']*100:.1f}%, "
+        f"Hal={stress_no_ver_metrics['hallucination_rate']*100:.1f}% -> "
+        f"+Verifier: Acc={stress_with_ver_metrics['overall_accuracy']*100:.1f}%, "
+        f"Hal={stress_with_ver_metrics['hallucination_rate']*100:.1f}%, "
+        f"Adopted={stress_with_ver_metrics['corrections_adopted']}/{stress_with_ver_metrics['self_corrections']}, "
+        f"Rescued={stress_with_ver_metrics['hallucinations_rescued']}",
+        flush=True,
+    )
+
+    # Experiment 4B: Rejection Threshold Sweep on Full framework (30% noise)
+    print("[Exp4B] Running abstention threshold sweep...", flush=True)
+    threshold_sweep: dict[str, dict[str, Any]] = {}
+    for tau in (0.10, 0.20, 0.30, 0.45, 0.60, 0.75):
         m, _ = evaluate_method(
             pipe,
             sweep_items,
@@ -331,17 +582,88 @@ def main() -> None:
             rerank_threshold=max(tau + 0.05, 0.30),
         )
         threshold_sweep[f"{tau:.2f}"] = m
-    print("[Exp4B] Threshold sweep done.")
+    print("[Exp4B] Threshold sweep done.", flush=True)
 
-    # Extract notable case studies (hallucination caught & corrected, and abstention success)
+    # Real-Hallucination Verifier Benchmark (MiniCheck / LLM-AggreFact style)
+    print("[Verifier-Real] Benchmarking Dual-Head Finetuned vs Zero-Shot Erlangshen NLI on real LLM outputs...", flush=True)
+    real_eval_pool: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    source_buckets = [
+        ("Native LLM", all_records["Native LLM"]),
+        ("Vanilla Dense RAG (30% Noise)", all_records["Vanilla Dense RAG"]),
+        ("Vanilla Dense RAG (50% Noise)", stress_no_ver_records),
+    ]
+    for src_name, recs in source_buckets:
+        for r in recs:
+            if r["judge"]["abstained"]:
+                continue
+            key = (r["question_id"], r["final_answer"].strip())
+            if key in seen_pairs:
+                continue
+            seen_pairs.add(key)
+            if r["answerable"] and r["gold_ev_text"]:
+                evs = [("gold_ref", r["gold_ev_text"])]
+            elif r["kept_evidences"]:
+                evs = r["kept_evidences"]
+            else:
+                continue
+            real_eval_pool.append(
+                {
+                    "source": src_name,
+                    "question_id": r["question_id"],
+                    "pred_answer": r["final_answer"],
+                    "evidences": evs,
+                    "hallucinated": bool(r["judge"]["hallucinated"]),
+                }
+            )
+
+    zeroshot_verifier = FactualityVerifierService(
+        checkpoint_or_model=cfg["verifier"]["model_name"],
+        device=device,
+        max_length=cfg["verifier"]["max_length"],
+        entail_weight=cfg["verifier"]["entail_weight"],
+        verify_threshold=cfg["verifier"]["verify_threshold"],
+    )
+    verifier_real_eval = {
+        "protocol": "Evaluated on actual non-abstained LLM outputs from Native LLM & Vanilla Dense RAG (30%/50% noise) against LLM-as-a-Judge ground truth (positive class = hallucinated).",
+        "dual_head_finetuned": evaluate_verifier_on_real_outputs(pipe.verifier, real_eval_pool),
+        "zeroshot_erlangshen_nli": evaluate_verifier_on_real_outputs(zeroshot_verifier, real_eval_pool),
+    }
+    dh = verifier_real_eval["dual_head_finetuned"]
+    zs = verifier_real_eval["zeroshot_erlangshen_nli"]
+    print(
+        f"  [Verifier-Real n={dh['n_samples']}, hal={dh['n_hallucinated']}] "
+        f"Dual-Head Finetuned: P={dh['precision']:.3f} R={dh['recall']:.3f} F1={dh['f1']:.3f} BalAcc={dh['balanced_accuracy']:.3f} AUC={dh['roc_auc']:.3f} | "
+        f"Zero-Shot NLI: P={zs['precision']:.3f} R={zs['recall']:.3f} F1={zs['f1']:.3f} BalAcc={zs['balanced_accuracy']:.3f} AUC={zs['roc_auc']:.3f}",
+        flush=True,
+    )
+
+    # Extract notable case studies (hallucination rescued / self-correction adopted / abstention success)
     full_recs = all_records["KGQA-Hybrid Full (+ NLI Verifier)"]
     native_by_id = {r["question_id"]: r for r in all_records["Native LLM"]}
     case_studies = []
+    for rec in stress_with_ver_records:
+        if rec["correction_adopted"]:
+            case_studies.append(
+                {
+                    "regime": "stress_50pct_noise_no_reranker",
+                    "question_id": rec["question_id"],
+                    "question": rec["question"],
+                    "answerable": rec["answerable"],
+                    "initial_answer": rec["initial_answer"],
+                    "initial_hallucinated": (rec.get("initial_judge") or {}).get("hallucinated", False),
+                    "final_answer": rec["final_answer"],
+                    "final_hallucinated": rec["judge"]["hallucinated"],
+                    "correction_adopted": True,
+                    "faithfulness": rec["faithfulness"],
+                }
+            )
     for rec in full_recs:
         nat = native_by_id.get(rec["question_id"], {})
         if rec["correction_adopted"] or (not rec["answerable"] and rec["judge"]["abstained"] and nat.get("judge", {}).get("hallucinated")):
             case_studies.append(
                 {
+                    "regime": "main_30pct_noise",
                     "question_id": rec["question_id"],
                     "question": rec["question"],
                     "answerable": rec["answerable"],
@@ -361,11 +683,16 @@ def main() -> None:
             "main_unanswerable": 20,
             "default_noise_ratio": 0.30,
             "sweep_eval_count": len(sweep_items),
+            "oracle_kg_boost_removed": True,
+            "hard_distractor_top_slot_injection": True,
+            "fair_native_abstention_prompt": True,
         },
         "exp3_main_comparison": main_table,
         "exp4_noise_sweep": noise_sweep,
         "exp4_threshold_sweep": threshold_sweep,
-        "case_studies": case_studies[:15],
+        "stress_regime_eval": stress_regime_eval,
+        "verifier_real_eval": verifier_real_eval,
+        "case_studies": case_studies[:20],
     }
 
     out_path = resolve_path("outputs/exp3_4_hallucination.json")

@@ -60,6 +60,7 @@ def _mark_winning_tree(
 
 class SearchEngine(ABC):
     name: str
+    is_deterministic: bool = True
 
     def __init__(self, graph: GraphRepository, extractor: HeuristicFeatureExtractor | None = None) -> None:
         self.graph = graph
@@ -72,6 +73,7 @@ class SearchEngine(ABC):
 
 class BFSEngine(SearchEngine):
     name = "BFS"
+    is_deterministic = True
 
     def search(self, query: MultiHopQuery, budget: int = 100, seed: int = 42) -> SearchResult:
         t0 = time.perf_counter()
@@ -83,6 +85,7 @@ class BFSEngine(SearchEngine):
         expanded = 0
         steps = 0
         redundant = 0
+        total_generated = 0
         found_answers: list[str] = []
         winning_path: list[str] = []
         winning_relations: list[str] = []
@@ -104,10 +107,12 @@ class BFSEngine(SearchEngine):
             succs = problem.expand(state)
             if not succs:
                 redundant += 1
+                total_generated += 1
                 continue
 
             src_uid = "|".join(state.path_nodes)
             for edge, nxt in succs:
+                total_generated += 1
                 key = (nxt.entity_id, nxt.depth)
                 if key in seen:
                     redundant += 1
@@ -139,6 +144,7 @@ class BFSEngine(SearchEngine):
             expanded_nodes=expanded,
             search_steps=steps,
             redundant_expansions=redundant,
+            total_generated_states=total_generated,
             budget=budget,
             budget_exhausted=(not found_answers and expanded >= budget),
             elapsed_ms=elapsed_ms,
@@ -183,6 +189,7 @@ class ParameterizedAStarEngine(SearchEngine):
         expanded = 0
         steps = 0
         redundant = 0
+        total_generated = 0
         found_answers: list[str] = []
         winning_path: list[str] = []
         winning_relations: list[str] = []
@@ -206,10 +213,12 @@ class ParameterizedAStarEngine(SearchEngine):
             succs = problem.expand(state)
             if not succs:
                 redundant += 1
+                total_generated += 1
                 continue
 
             src_uid = "|".join(state.path_nodes)
             for edge, nxt in succs:
+                total_generated += 1
                 key = (nxt.entity_id, nxt.depth)
                 if key in seen:
                     redundant += 1
@@ -244,6 +253,7 @@ class ParameterizedAStarEngine(SearchEngine):
             expanded_nodes=expanded,
             search_steps=steps,
             redundant_expansions=redundant,
+            total_generated_states=total_generated,
             budget=budget,
             budget_exhausted=(not found_answers and expanded >= budget),
             elapsed_ms=elapsed_ms,
@@ -299,6 +309,8 @@ class _MCTSNode:
 class MCTSEngine(SearchEngine):
     """Monte Carlo Tree Search with UCB1 selection and bounded guided rollout."""
 
+    is_deterministic = False
+
     def __init__(
         self,
         graph: GraphRepository,
@@ -330,6 +342,8 @@ class MCTSEngine(SearchEngine):
         expanded = 0
         steps = 0
         redundant = 0
+        total_generated = 0
+        seen_tree_states: set[tuple[str, int]] = {(root_state.entity_id, 0)}
         found_answers: list[str] = []
         seen_answers: set[str] = set()
         winning_path: list[str] = []
@@ -362,12 +376,24 @@ class MCTSEngine(SearchEngine):
             else:
                 if node.untried is None:
                     succs = problem.expand(node.state)
-                    scored = [(edge.relation, nxt, self._prior_score(nxt, query)) for edge, nxt in succs]
-                    scored.sort(key=lambda item: item[2], reverse=True)
-                    node.untried = [(rel, nxt) for rel, nxt, _ in scored]
                     expanded += 1
-                    if not node.untried:
+                    if not succs:
                         redundant += 1
+                        total_generated += 1
+                        node.untried = []
+                    else:
+                        scored = [(edge.relation, nxt, self._prior_score(nxt, query)) for edge, nxt in succs]
+                        scored.sort(key=lambda item: item[2], reverse=True)
+                        total_generated += len(scored)
+                        dedup_untried: list[tuple[str, SearchState]] = []
+                        for rel, nxt, _ in scored:
+                            key = (nxt.entity_id, nxt.depth)
+                            if key in seen_tree_states:
+                                redundant += 1
+                                continue
+                            seen_tree_states.add(key)
+                            dedup_untried.append((rel, nxt))
+                        node.untried = dedup_untried
 
                 if node.untried:
                     rel, nxt_state = node.untried.pop(0)
@@ -417,8 +443,7 @@ class MCTSEngine(SearchEngine):
                 back.value_sum += reward
                 back = back.parent
 
-            # Early stop once multiple distinct solutions or first high-confidence goal reached?
-            # Keep exploring up to min(budget, 20) after first hit to demonstrate MCTS coverage trade-off
+            # Keep exploring up to min(budget, max(12, max_hops*4)) after first hit for multi-answer coverage
             if found_answers and (
                 expanded >= min(budget, max(12, query.max_hops * 4))
                 or steps >= min(budget, max(18, query.max_hops * 6))
@@ -436,6 +461,7 @@ class MCTSEngine(SearchEngine):
             expanded_nodes=expanded,
             search_steps=steps,
             redundant_expansions=redundant,
+            total_generated_states=total_generated,
             budget=budget,
             budget_exhausted=(not found_answers and expanded >= budget),
             elapsed_ms=elapsed_ms,
