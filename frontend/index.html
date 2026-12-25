@@ -1,188 +1,436 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KGQA-Hybrid · 知识图谱多跳推理、特征校准与幻觉抑制系统</title>
+  <title>KGQA-Hybrid · 知识图谱多跳推理、特征校准与幻觉抑制工作台</title>
   <link rel="stylesheet" href="/static/css/style.css" />
   <script src="/static/js/echarts.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">KG</div>
-      <div>
-        <h1>KGQA-Hybrid 混合多跳推理与幻觉抑制平台</h1>
-        <p class="subtitle">A*/MCTS + 非饱和 GA 优化 + 小样本特征分布校准 + 对比重排 + NLI 事实一致性校验</p>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR (Perplexity / Yuxi Inspired) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5" cy="6" r="2.5"></circle>
+              <circle cx="19" cy="6" r="2.5"></circle>
+              <circle cx="12" cy="18" r="2.5"></circle>
+              <path d="M7.2 7.3L10.4 15.8M16.8 7.3L13.6 15.8M7.5 6H16.5"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">KGQA-Hybrid</div>
+            <div class="brand-sub">多跳推理与防幻觉工作台</div>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="主导航">
+          <button class="tab-btn active" data-tab="workbench">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            </span>
+            <span class="nav-label">多跳推理工作台</span>
+            <span class="nav-num">01</span>
+          </button>
+          <button class="tab-btn" data-tab="compare">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+            </span>
+            <span class="nav-label">七内核搜索对比</span>
+            <span class="nav-num">02</span>
+          </button>
+          <button class="tab-btn" data-tab="calibration">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h6m6 0h6M12 3v6m0 6v6"></path></svg>
+            </span>
+            <span class="nav-label">特征校准诊断</span>
+            <span class="nav-num">03</span>
+          </button>
+          <button class="tab-btn" data-tab="experiments">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><rect x="7" y="10" width="3" height="7" rx="1"></rect><rect x="12" y="6" width="3" height="11" rx="1"></rect><rect x="17" y="13" width="3" height="4" rx="1"></rect></svg>
+            </span>
+            <span class="nav-label">全量实验看板</span>
+            <span class="nav-num">04</span>
+          </button>
+        </nav>
+
+        <div class="history-section">
+          <div class="history-head">
+            <span>最近推理记录</span>
+            <button id="clear-history-btn" class="text-btn" title="清空历史">清空</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <div class="history-empty">执行一次查询后将保存在这里，答辩可随时一键回看</div>
+          </div>
+        </div>
       </div>
+
+      <div class="sidebar-bottom">
+        <div class="engine-status-card">
+          <div class="status-row">
+            <span class="pulse-dot" id="health-dot"></span>
+            <span class="status-title">引擎实时状态</span>
+            <span class="status-pill-mini" id="health-mode">连接中</span>
+          </div>
+          <div class="status-metrics" id="health-pill">正在连接 FastAPI 后台...</div>
+          <div class="status-tags" id="health-module-tags"></div>
+        </div>
+
+        <button id="theme-toggle" class="theme-toggle-btn" title="切换浅色 / 深色主题">
+          <span class="theme-icon" id="theme-icon">☾</span>
+          <span id="theme-label">切换深色实验室模式</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="main-shell">
+      <header class="mobile-header">
+        <button id="mobile-menu-btn" class="icon-btn" aria-label="展开菜单">☰</button>
+        <span class="mobile-brand">KGQA-Hybrid 工作台</span>
+        <button id="mobile-theme-btn" class="icon-btn" aria-label="切换主题">☾</button>
+      </header>
+
+      <main class="workspace">
+        <!-- TAB 1: WORKBENCH -->
+        <section id="tab-workbench" class="tab-panel active">
+          <!-- Command / Search Hero -->
+          <div class="hero-header">
+            <div>
+              <h1 class="page-title">学术知识图谱多跳推理与防幻觉工作台</h1>
+              <p class="page-desc">A*/MCTS 混合搜索 · 非饱和帕累托 GA · LFCU+Signed-Tukey 分布校准 · 对比重排滤噪 · Erlangshen-NLI 逐句核验</p>
+            </div>
+          </div>
+
+          <div class="command-card">
+            <div class="command-input-wrap">
+              <span class="command-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              </span>
+              <input id="qa-input" type="text" placeholder="输入学术多跳问题、论文核验或经典 AI 原理（如：Transformer 的核心架构是什么？）" />
+              <div class="command-actions">
+                <button id="qa-ab-btn" class="btn-secondary" title="同屏对比关闭防护（Vanilla RAG）与全链路（KGQA-Hybrid）的真实差异">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                  消融对比
+                </button>
+                <button id="qa-submit" class="btn-primary">
+                  执行推理与核验
+                </button>
+              </div>
+            </div>
+
+            <!-- Controls Bar -->
+            <div class="controls-bar">
+              <div class="control-group">
+                <label class="select-pill">
+                  <span class="pill-lbl">搜索内核</span>
+                  <select id="opt-engine">
+                    <option value="Hybrid-A*" selected>Hybrid-A*（改进GA+分类器+规则）</option>
+                    <option value="Improved-GA-A*">Improved-GA-A*（非饱和GA）</option>
+                    <option value="Legacy-GA-A*">Legacy-GA-A*（原饱和GA）</option>
+                    <option value="Manual-A*">Manual-A*（手工启发）</option>
+                    <option value="BFS">BFS（盲目搜索）</option>
+                    <option value="MCTS">MCTS（蒙特卡洛树）</option>
+                    <option value="Hybrid-MCTS">Hybrid-MCTS</option>
+                  </select>
+                </label>
+                <label class="select-pill">
+                  <span class="pill-lbl">噪声注入</span>
+                  <select id="opt-noise">
+                    <option value="0.0">0% 无噪</option>
+                    <option value="0.3" selected>30% 干扰</option>
+                    <option value="0.5">50% 高噪</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="toggle-group">
+                <label class="switch-chip"><input type="checkbox" id="opt-calibration" checked /><span>② 特征校准</span></label>
+                <label class="switch-chip"><input type="checkbox" id="opt-reranker" checked /><span>④ 对比重排</span></label>
+                <label class="switch-chip"><input type="checkbox" id="opt-verifier" checked /><span>⑤ NLI 核验</span></label>
+                <label class="switch-chip"><input type="checkbox" id="opt-llm" checked /><span>DeepSeek</span></label>
+              </div>
+            </div>
+
+            <!-- Presets Row -->
+            <div class="preset-bar" id="qa-presets"></div>
+          </div>
+
+          <!-- 5-Stage Live Pipeline Stepper -->
+          <div class="pipeline-stepper" id="pipeline-stepper">
+            <div class="pipe-step" data-stage="1">
+              <div class="pipe-index">01</div>
+              <div class="pipe-info">
+                <div class="pipe-name">LLM 语义规划</div>
+                <div class="pipe-meta" id="stage-meta-1">等待输入</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-stage="2">
+              <div class="pipe-index">02</div>
+              <div class="pipe-info">
+                <div class="pipe-name">分布校准链接</div>
+                <div class="pipe-meta" id="stage-meta-2">LFCU + Tukey + DC</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-stage="3">
+              <div class="pipe-index">03</div>
+              <div class="pipe-info">
+                <div class="pipe-name">多跳路径搜索</div>
+                <div class="pipe-meta" id="stage-meta-3">Hybrid-A* / MCTS</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-stage="4">
+              <div class="pipe-index">04</div>
+              <div class="pipe-info">
+                <div class="pipe-name">对比重排滤噪</div>
+                <div class="pipe-meta" id="stage-meta-4">BGE-Reranker</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-stage="5">
+              <div class="pipe-index">05</div>
+              <div class="pipe-info">
+                <div class="pipe-name">NLI 事实核验</div>
+                <div class="pipe-meta" id="stage-meta-5">Erlangshen 双头校验</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Strip -->
+          <div id="qa-loading" class="loading-bar hidden">
+            <span class="spinner"></span>
+            <span id="qa-loading-text">正在依次执行：LLM 规划 → 分布校准链接 → 多跳搜索 → 对比重排滤噪 → NLI 逐句核验...</span>
+          </div>
+
+          <!-- A/B ABLATION SPLIT COMPARE VIEW (Hidden until triggered) -->
+          <div id="ab-compare-section" class="ab-section hidden">
+            <div class="ab-header">
+              <div>
+                <h2>⚡ 消融同屏对照：Vanilla Dense RAG（无防护） vs KGQA-Hybrid Full（全链路防幻觉）</h2>
+                <p id="ab-subtitle" class="ab-sub">同一问题与相同噪声环境下，直观对比模块②④⑤对滤噪、幻觉抑制与保守拒答的实际效果</p>
+              </div>
+              <button id="ab-close-btn" class="btn-ghost">返回单链路完整分析</button>
+            </div>
+            <div class="grid-2 ab-grid">
+              <div class="card ab-card ab-baseline">
+                <div class="card-header">
+                  <div class="ab-title-wrap">
+                    <span class="badge badge-red">对照组</span>
+                    <h3>Vanilla Dense RAG（关闭校准 / 重排 / NLI）</h3>
+                  </div>
+                  <div id="ab-left-badges" class="badges"></div>
+                </div>
+                <div id="ab-left-answer" class="final-answer-text"></div>
+                <div id="ab-left-meta" class="ab-meta-strip"></div>
+                <div id="ab-left-evidences" class="ab-ev-mini"></div>
+              </div>
+              <div class="card ab-card ab-full">
+                <div class="card-header">
+                  <div class="ab-title-wrap">
+                    <span class="badge badge-green">本文方法</span>
+                    <h3>KGQA-Hybrid Full（五模块全开）</h3>
+                  </div>
+                  <div id="ab-right-badges" class="badges"></div>
+                </div>
+                <div id="ab-right-answer" class="final-answer-text"></div>
+                <div id="ab-right-meta" class="ab-meta-strip"></div>
+                <div id="ab-right-claims" class="claims-list"></div>
+                <div id="ab-right-evidences" class="ab-ev-mini"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SINGLE FULL PIPELINE RESULT -->
+          <div id="qa-result" class="hidden">
+            <!-- Hero Answer & Factuality Verification -->
+            <div class="card answer-card" id="answer-hero">
+              <div class="card-header">
+                <div class="header-left">
+                  <h2>最终回答与事实一致性核验</h2>
+                  <div class="badges" id="answer-badges"></div>
+                </div>
+                <div class="header-actions">
+                  <button id="copy-answer-btn" class="btn-ghost-sm" title="复制最终回答">复制回答</button>
+                  <button id="export-md-btn" class="btn-ghost-sm" title="导出本次完整推理与证据报告 (Markdown)">导出报告</button>
+                </div>
+              </div>
+              <div class="final-answer-text" id="final-answer-text"></div>
+              <div id="correction-box" class="correction-box hidden"></div>
+              <div class="claims-header hidden" id="claims-header">
+                <span>原子陈述逐句 NLI 核验明细</span>
+                <span class="meta-tag">Erlangshen-Roberta-110M-NLI 双头校验</span>
+              </div>
+              <div class="claims-list" id="claims-list"></div>
+            </div>
+
+            <!-- Stage 3 & 4 Primary Visual Split (Graph + Grounded Evidence) -->
+            <div class="grid-2 main-visual-grid">
+              <div class="card" id="search-tree-card">
+                <div class="card-header">
+                  <div>
+                    <h3>③ 多跳状态空间搜索树</h3>
+                    <div class="card-sub" id="search-meta">等待多跳搜索</div>
+                  </div>
+                  <button id="expand-graph-btn" class="btn-ghost-sm" title="切换放大视图">⤢ 放大</button>
+                </div>
+                <div id="search-tree-chart" class="chart-box-tall"></div>
+                <div id="kg-answers-strip" class="pill-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>④ 对比式证据重排与噪声拦截</h3>
+                    <div class="card-sub" id="evidence-meta">等待重排</div>
+                  </div>
+                  <div class="filter-pills" id="evidence-filters">
+                    <button class="filter-pill active" data-filter="all">全部</button>
+                    <button class="filter-pill" data-filter="kept">已保留</button>
+                    <button class="filter-pill" data-filter="noise">拦截噪声</button>
+                  </div>
+                </div>
+                <div id="evidence-list" class="evidence-list"></div>
+              </div>
+            </div>
+
+            <!-- Stage 1 & 2 Technical Details Strip -->
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3>① LLM 查询规划与关系约束</h3>
+                  <span class="meta-tag" id="plan-source"></span>
+                </div>
+                <div id="plan-content" class="kv-grid"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3>② 双通道实体链接（含特征校准对比）</h3>
+                  <span class="meta-tag">词法精确 + BGE 校准通道</span>
+                </div>
+                <div id="linker-content" class="table-scroll"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SEARCH COMPARE -->
+        <section id="tab-compare" class="tab-panel">
+          <div class="hero-header">
+            <div>
+              <h1 class="page-title">七内核多跳状态空间搜索实时对照</h1>
+              <p class="page-desc">同一真实多跳学术任务与固定节点预算下，同步评测 BFS、手工 A*、原饱和 GA、改进非饱和帕累托 GA、MCTS、Hybrid-A* 与 Hybrid-MCTS</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="compare-controls">
+              <select id="compare-preset-select"></select>
+              <label class="select-pill">
+                <span class="pill-lbl">节点预算</span>
+                <input type="number" id="compare-budget" value="100" min="10" max="300" class="num-input" />
+              </label>
+              <button id="compare-run-btn" class="btn-primary">运行 7 引擎同步对比</button>
+            </div>
+            <div id="compare-bar-chart" class="chart-box"></div>
+            <div id="compare-table-wrap" class="table-scroll"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>单内核搜索树形态与剪枝路径检查</h3>
+              <select id="compare-tree-select" class="inline-select"></select>
+            </div>
+            <div id="compare-tree-chart" class="chart-box-tall"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CALIBRATION DIAGNOSTICS -->
+        <section id="tab-calibration" class="tab-panel">
+          <div class="hero-header">
+            <div>
+              <h1 class="page-title">小样本特征分布校准与漂移诊断（实验二）</h1>
+              <p class="page-desc">LFCU 通道仿射校准 + Signed-Tukey 符号保持幂变换 + Top-K 高频基类统计矩转移（DC）+ CORAL-lite 对齐正则</p>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="cal-kpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>原始 BGE 嵌入分布（2D PCA）</h3><span class="meta-tag">校准前</span></div>
+              <div id="cal-pca-raw" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>LFCU + Signed-Tukey + Top-K DC 校准后分布</h3><span class="meta-tag">校准后</span></div>
+              <div id="cal-pca-cal" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>小样本（1-shot / 5-shot）消融对比</h3><span class="meta-tag">19 基类 / 17 新类严格隔离</span></div>
+              <div id="cal-ablation-chart" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>长尾实体语义链接 Recall@1 / Recall@5 / MRR</h3><span class="meta-tag">实测链接指标</span></div>
+              <div id="cal-linking-chart" class="chart-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: EXPERIMENTS DASHBOARD -->
+        <section id="tab-experiments" class="tab-panel">
+          <div class="hero-header">
+            <div>
+              <h1 class="page-title">全量实验看板与幻觉拦截案例审计（实验一 ～ 五）</h1>
+              <p class="page-desc">全部数据直读本地真实实验产物 JSON（零泄露防污染验证），支持答辩现场交互查验核心图表与对比案例</p>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="exp-kpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>实验一：多预算准确率–扩展节点帕累托对比</h3><span class="meta-tag">Budget = 100</span></div>
+              <div id="exp1-chart" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>实验三：30% 高难噪声下准确率与幻觉率对比</h3><span class="meta-tag">Dataset-B</span></div>
+              <div id="exp3-chart" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>实验四：噪声比例鲁棒性（0% / 30% / 50%）</h3><span class="meta-tag">抗噪退化曲线</span></div>
+              <div id="exp4-noise-chart" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>实验四：拒答阈值 τ 敏感性权衡曲线</h3><span class="meta-tag">精度–拒答平衡</span></div>
+              <div id="exp4-tau-chart" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>实验三 / 五：典型幻觉拦截与保守拒答案例审计</h3>
+              <span class="meta-tag">原生 LLM vs KGQA-Hybrid Full</span>
+            </div>
+            <div id="case-audit-list"></div>
+          </div>
+        </section>
+      </main>
     </div>
-    <div class="health-pill" id="health-pill">正在连接 FastAPI 后台...</div>
-  </header>
+  </div>
 
-  <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="workbench">01 · 多跳推理与幻觉抑制工作台</button>
-    <button class="tab-btn" data-tab="compare">02 · 六内核多跳搜索对比</button>
-    <button class="tab-btn" data-tab="calibration">03 · 小样本特征校准诊断</button>
-    <button class="tab-btn" data-tab="experiments">04 · 全量实验看板与案例审计</button>
-  </nav>
-
-  <main class="container">
-    <!-- TAB 1: WORKBENCH -->
-    <section id="tab-workbench" class="tab-panel active">
-      <div class="card query-card">
-        <div class="preset-bar" id="qa-presets"></div>
-        <div class="query-input-row">
-          <input id="qa-input" type="text" placeholder="输入学术多跳或论文证据问题（例如：Federico Lebrón 的合作者在哪个机构工作？）" />
-          <button id="qa-submit" class="btn-primary">执行多跳推理与核验</button>
-        </div>
-        <div class="controls-bar">
-          <label>搜索内核
-            <select id="opt-engine">
-              <option value="Hybrid-A*" selected>Hybrid-A*（改进GA+分类器+规则）</option>
-              <option value="Improved-GA-A*">Improved-GA-A*（非饱和GA）</option>
-              <option value="Legacy-GA-A*">Legacy-GA-A*（原饱和GA）</option>
-              <option value="Manual-A*">Manual-A*（手工启发）</option>
-              <option value="BFS">BFS（盲目搜索）</option>
-              <option value="MCTS">MCTS（蒙特卡洛树）</option>
-              <option value="Hybrid-MCTS">Hybrid-MCTS</option>
-            </select>
-          </label>
-          <label class="toggle"><input type="checkbox" id="opt-calibration" checked /> 模块② 特征分布校准</label>
-          <label class="toggle"><input type="checkbox" id="opt-reranker" checked /> 模块④ 对比重排滤噪</label>
-          <label class="toggle"><input type="checkbox" id="opt-verifier" checked /> 模块⑤ NLI 幻觉校验</label>
-          <label class="toggle"><input type="checkbox" id="opt-llm" checked /> DeepSeek 语义规划/综合</label>
-          <label>噪声注入
-            <select id="opt-noise">
-              <option value="0.0">0%（无噪声）</option>
-              <option value="0.3" selected>30%（干扰论文）</option>
-              <option value="0.5">50%（高噪挑战）</option>
-            </select>
-          </label>
-        </div>
-      </div>
-
-      <div id="qa-loading" class="loading-bar hidden">正在依次执行：LLM 规划 → 分布校准链接 → 多跳搜索 → 对比重排 → NLI 逐句核验...</div>
-
-      <div id="qa-result" class="hidden">
-        <!-- Answer & Factuality Verification Hero -->
-        <div class="card answer-card" id="answer-hero">
-          <div class="card-header">
-            <h2>最终回答与事实一致性核验</h2>
-            <div class="badges" id="answer-badges"></div>
-          </div>
-          <div class="final-answer-text" id="final-answer-text"></div>
-          <div id="correction-box" class="correction-box hidden"></div>
-          <div class="claims-list" id="claims-list"></div>
-        </div>
-
-        <!-- Stage 1 & 2 Strip -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header"><h3>① LLM 查询规划与约束</h3><span class="meta-tag" id="plan-source"></span></div>
-            <div id="plan-content" class="kv-grid"></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h3>② 双通道实体链接（含特征校准对比）</h3></div>
-            <div id="linker-content"></div>
-          </div>
-        </div>
-
-        <!-- Stage 3 & 4 Split -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>③ 多跳状态空间搜索树</h3>
-              <span class="meta-tag" id="search-meta"></span>
-            </div>
-            <div id="search-tree-chart" class="chart-box-tall"></div>
-            <div id="kg-answers-strip" class="pill-list"></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3>④ 对比式证据重排与噪声过滤</h3>
-              <span class="meta-tag" id="evidence-meta"></span>
-            </div>
-            <div id="evidence-list" class="evidence-list"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: SEARCH COMPARE -->
-    <section id="tab-compare" class="tab-panel">
-      <div class="card">
-        <div class="card-header"><h2>六内核多跳状态空间搜索实时对照</h2></div>
-        <div class="compare-controls">
-          <select id="compare-preset-select"></select>
-          <label>节点预算 <input type="number" id="compare-budget" value="100" min="10" max="300" style="width:80px" /></label>
-          <button id="compare-run-btn" class="btn-primary">运行 7 引擎同步对比</button>
-        </div>
-        <div id="compare-bar-chart" class="chart-box"></div>
-        <div id="compare-table-wrap"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <h3>单内核搜索树形态检查</h3>
-          <select id="compare-tree-select"></select>
-        </div>
-        <div id="compare-tree-chart" class="chart-box-tall"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: CALIBRATION DIAGNOSTICS -->
-    <section id="tab-calibration" class="tab-panel">
-      <div class="kpi-row" id="cal-kpis"></div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h3>原始 BGE 嵌入分布（2D PCA）</h3></div>
-          <div id="cal-pca-raw" class="chart-box"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>LFCU + Signed-Tukey + Top-K DC 校准后分布</h3></div>
-          <div id="cal-pca-cal" class="chart-box"></div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h3>小样本（1-shot / 5-shot）消融对比</h3></div>
-          <div id="cal-ablation-chart" class="chart-box"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>长尾实体语义链接 Recall@1 / Recall@5 / MRR</h3></div>
-          <div id="cal-linking-chart" class="chart-box"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: EXPERIMENTS DASHBOARD -->
-    <section id="tab-experiments" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h3>实验一：多预算准确率–扩展节点帕累托对比</h3></div>
-          <div id="exp1-chart" class="chart-box"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>实验三：30% 噪声下五框架准确率与幻觉率对比</h3></div>
-          <div id="exp3-chart" class="chart-box"></div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h3>实验四：噪声比例鲁棒性（0% / 30% / 50%）</h3></div>
-          <div id="exp4-noise-chart" class="chart-box"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3>实验四：拒答阈值 τ 敏感性权衡曲线</h3></div>
-          <div id="exp4-tau-chart" class="chart-box"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><h3>实验三 / 五：典型幻觉拦截与保守拒答案例审计</h3></div>
-        <div id="case-audit-list"></div>
-      </div>
-    </section>
-  </main>
-
+  <div id="toast" class="toast hidden"></div>
   <script src="/static/js/app.js"></script>
 </body>
 </html>
