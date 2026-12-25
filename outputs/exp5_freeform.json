@@ -1,0 +1,1013 @@
+{
+  "total": 40,
+  "overall_pass_rate": 0.95,
+  "by_category": {
+    "multi_hop_kg": {
+      "total": 20,
+      "passed": 20,
+      "pass_rate": 1.0,
+      "link_rate": 0.95,
+      "plan_rate": 0.9
+    },
+    "evidence_rag": {
+      "total": 10,
+      "passed": 8,
+      "pass_rate": 0.8
+    },
+    "unanswerable_evidence": {
+      "total": 5,
+      "passed": 5,
+      "pass_rate": 1.0
+    },
+    "out_of_graph_trap": {
+      "total": 5,
+      "passed": 5,
+      "pass_rate": 1.0
+    }
+  },
+  "records": [
+    {
+      "id": "f01",
+      "category": "multi_hop_kg",
+      "question": "Federico Lebrón 和谁一起写过论文？那个人在哪个机构工作？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于"
+      ],
+      "top_entity": {
+        "entity_id": "A5092005408",
+        "name": "Federico Lebrón",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6427,
+        "calibrated_semantic_score": 0.5626
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Federico Lebrón 与 James Lee-Thorp 合作写过论文，James Lee-Thorp 任职于 Google (United States)。（另据补充路径，他还与 Sumit K. Sanghai（Google, United States）及 Michiel de Jong（University of Southern California）合作过。）",
+      "elapsed_ms": 3100.12
+    },
+    {
+      "id": "f02",
+      "category": "multi_hop_kg",
+      "question": "Eng Siong Chng 的合著者在哪所机构任职？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于"
+      ],
+      "top_entity": {
+        "entity_id": "A5070872826",
+        "name": "Eng Siong Chng",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6003,
+        "calibrated_semantic_score": 0.4753
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "根据图谱证据，Eng Siong Chng 的合著者分别任职于：Yuke Si 任职于天津大学（Tianjin University），Deepu Rajan 任职于南洋理工大学（Nanyang Technological University），Jianwu Dang 任职于日本北陆先端科学技术大学院大学（Japan Advanced Institute of Science and Technology），Haizhou Li 任职于新加坡国立大学（National University of Singapore）。",
+      "elapsed_ms": 1259.37
+    },
+    {
+      "id": "f03",
+      "category": "multi_hop_kg",
+      "question": "Willem H. Zuidema 的合作者目前就职于哪个机构？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于"
+      ],
+      "top_entity": {
+        "entity_id": "A5007928903",
+        "name": "Willem H. Zuidema",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.715,
+        "calibrated_semantic_score": 0.6292
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Samira Abnar 是 Willem H. Zuidema 的合作者，其任职机构为阿姆斯特丹大学（University of Amsterdam）。",
+      "elapsed_ms": 1276.79
+    },
+    {
+      "id": "f04",
+      "category": "multi_hop_kg",
+      "question": "Dinesh Kumar 一起发论文的人在哪个机构工作？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于"
+      ],
+      "top_entity": {
+        "entity_id": "A5100328491",
+        "name": "Dinesh Kumar",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6158,
+        "calibrated_semantic_score": 0.5332
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "与 Dinesh Kumar 合作发论文的人中，Máté Hireš 任职于 Technical University of Košice；Nemuel Daniel Pah 任职于 University of Surabaya，并曾/亦关联 RMIT University。",
+      "elapsed_ms": 1736.05
+    },
+    {
+      "id": "f05",
+      "category": "multi_hop_kg",
+      "question": "Yue Kang 所在的机构位于哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5101579074",
+        "name": "Yue Kang",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.5773,
+        "calibrated_semantic_score": 0.4588
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Yue Kang 任职于中国科学技术大学（University of Science and Technology of China），该校位于中国（China）。",
+      "elapsed_ms": 1222.31
+    },
+    {
+      "id": "f06",
+      "category": "multi_hop_kg",
+      "question": "Eric Schulz 的任职机构在哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5101768980",
+        "name": "Eric Schulz",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6246,
+        "calibrated_semantic_score": 0.5022
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Eric Schulz 任职于 Max Planck Institute for Biological Cybernetics，该机构位于德国（Germany）。",
+      "elapsed_ms": 1254.5
+    },
+    {
+      "id": "f07",
+      "category": "multi_hop_kg",
+      "question": "Maxwell Forbes 所属单位在哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5034181783",
+        "name": "Maxwell Forbes",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6419,
+        "calibrated_semantic_score": 0.5296
+      },
+      "expanded_nodes": 2,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Maxwell Forbes 任职于 University of Washington，该单位位于美国（United States）。",
+      "elapsed_ms": 1169.93
+    },
+    {
+      "id": "f08",
+      "category": "multi_hop_kg",
+      "question": "Hanwang Zhang 的合作者就职的机构位于哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5042324027",
+        "name": "Hanwang Zhang",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.5693,
+        "calibrated_semantic_score": 0.4798
+      },
+      "expanded_nodes": 3,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Hanwang Zhang 的合作者 Yulei Niu 任职于南洋理工大学（Nanyang Technological University），该机构位于新加坡；另一合作者 Xian-Sheng Hua 任职于阿里巴巴集团（开曼群岛）及达摩院（中国）。故其合作者就职机构所在国家/地区包括新加坡、开曼群岛和中国。",
+      "elapsed_ms": 1798.22
+    },
+    {
+      "id": "f09",
+      "category": "multi_hop_kg",
+      "question": "Melvin Johnson 的合著者任职的机构在哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5076150774",
+        "name": "Melvin Johnson",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6494,
+        "calibrated_semantic_score": 0.5366
+      },
+      "expanded_nodes": 3,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Melvin Johnson 的合著者任职机构分布于多个国家：Orhan Fırat、Aditya Siddhant 任职于 Google（美国），Sebastian Ruder 任职于 University of the Basque Country（西班牙）及 Google DeepMind（英国），Graham Neubig 任职于 Robert Bosch（德国）。因此涉及美国、西班牙、英国、德国。",
+      "elapsed_ms": 1800.54
+    },
+    {
+      "id": "f10",
+      "category": "multi_hop_kg",
+      "question": "Jia Qing Tan 一起写论文的人，工作单位在哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5012831200",
+        "name": "Jia Qing Tan",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.581,
+        "calibrated_semantic_score": 0.4436
+      },
+      "expanded_nodes": 3,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "根据证据，Jia Qing Tan 的合作者 Shafiq Joty 和 Xuan Long 均任职于 Nanyang Technological University（新加坡），其中 Xuan Long 还任职于 York University（加拿大）。因此其合作者工作单位所在国家为新加坡和加拿大（Singapore, Canada）。",
+      "elapsed_ms": 1551.5
+    },
+    {
+      "id": "f11",
+      "category": "multi_hop_kg",
+      "question": "《A Multitask, Multilingual, Multimodal Evaluation of ChatGPT on Reasoning, Hallucination, and Interactivity》引用的论文，其作者在哪个机构任职？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "作者",
+        "任职于"
+      ],
+      "top_entity": {
+        "entity_id": "W4392669753",
+        "name": "A Multitask, Multilingual, Multimodal Evaluation of ChatGPT on Reasoning, Hallucination, and Interactivity",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8388,
+        "calibrated_semantic_score": 0.8488
+      },
+      "expanded_nodes": 3,
+      "self_corrected": true,
+      "correction_adopted": false,
+      "final_answer": "该论文引用的《Chain-Of-Thought Prompting Elicits Reasoning in Large Language Models》作者 Jason Wei 任职于 Google（United States）；引用的《IndoNLU》作者分别任职于 Bandung Institute of Technology、Multimedia Nusantara University、Hong Kong University of Science and Technology 和 University of Indonesia。",
+      "elapsed_ms": 2626.41
+    },
+    {
+      "id": "f12",
+      "category": "multi_hop_kg",
+      "question": "《Query2doc: Query Expansion with Large Language Models》这篇论文引用的文章，其作者在哪个机构工作？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "作者",
+        "任职于"
+      ],
+      "top_entity": {
+        "entity_id": "W4389520758",
+        "name": "Query2doc: Query Expansion with Large Language Models",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8792,
+        "calibrated_semantic_score": 0.8793
+      },
+      "expanded_nodes": 3,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "该论文引用的《Dense Passage Retrieval for Open-Domain Question Answering》作者分别任职于 Meta（Ledell Wu、Sergey Edunov，涉及美国、以色列、英国）和 University of Washington（Sewon Min）。",
+      "elapsed_ms": 1435.5
+    },
+    {
+      "id": "f13",
+      "category": "multi_hop_kg",
+      "question": "《Powerset multi-class cross entropy loss for neural speaker diarization》引用的论文又引用的论文，发表在哪里？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "引用",
+        "发表于"
+      ],
+      "top_entity": {
+        "entity_id": "W4385822353",
+        "name": "Powerset multi-class cross entropy loss for neural speaker diarization",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8444,
+        "calibrated_semantic_score": 0.8771
+      },
+      "expanded_nodes": 3,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "根据多跳图谱路径，该论文引用的论文又引用的论文分别发表于：IEEE International Conference on Acoustics Speech and Signal Processing（Vggsound）、Interspeech (USB)（In Defence of Metric Learning for Speaker Recognition）、International Workshop on Speech Processing in Everyday Environments (CHiME)（CHiME-6 Challenge）、Computer Speech & Language（VBx）。",
+      "elapsed_ms": 2003.27
+    },
+    {
+      "id": "f14",
+      "category": "multi_hop_kg",
+      "question": "《Coati Optimization Algorithm: A new bio-inspired metaheuristic algorithm for solving optimization problems》所引论文的参考文献发表在哪个出版源？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "发表于"
+      ],
+      "top_entity": {
+        "entity_id": "W4307722364",
+        "name": "Coati Optimization Algorithm: A new bio-inspired metaheuristic algorithm for solving optimization problems",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.9004,
+        "calibrated_semantic_score": 0.9078
+      },
+      "expanded_nodes": 2,
+      "self_corrected": true,
+      "correction_adopted": false,
+      "final_answer": "该论文引用的参考文献分别发表于：Expert Systems with Applications（Marine Predators Algorithm）、Engineering Applications of Artificial Intelligence（Tunicate Swarm Algorithm）、Future Generation Computer Systems（Slime mould algorithm）和 Applied Intelligence（Archimedes optimization algorithm）。",
+      "elapsed_ms": 2420.37
+    },
+    {
+      "id": "f15",
+      "category": "multi_hop_kg",
+      "question": "《A Novel Approach for Classification of Speech Emotions Based on Deep and Acoustic Features》引用的论文，其作者任职的机构位于哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "作者",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "W3112103486",
+        "name": "A Novel Approach for Classification of Speech Emotions Based on Deep and Acoustic Features",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8773,
+        "calibrated_semantic_score": 0.889
+      },
+      "expanded_nodes": 4,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "该论文引用的《Speech emotion recognition with deep convolutional neural networks》作者Adnan Yazıcı任职于Nazarbayev University，位于哈萨克斯坦；另一篇《Deep-Net》作者Anvarjon Tursunov任职于Sejong University，位于韩国。",
+      "elapsed_ms": 1362.41
+    },
+    {
+      "id": "f16",
+      "category": "multi_hop_kg",
+      "question": "《WhisperX: Time-Accurate Speech Transcription of Long-Form Audio》引用的文章，作者所在机构在哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "作者",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "W4385822293",
+        "name": "WhisperX: Time-Accurate Speech Transcription of Long-Form Audio",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8828,
+        "calibrated_semantic_score": 0.8922
+      },
+      "expanded_nodes": 4,
+      "self_corrected": true,
+      "correction_adopted": false,
+      "final_answer": "WhisperX 引用的论文作者机构涉及多个国家：Meta 在美国、以色列、英国（Meta (United States/Israel/United Kingdom)），以及法国 INRIA（Institut national de recherche en sciences et technologies du numérique）。因此作者所在机构分布于美国、以色列、英国和法国。",
+      "elapsed_ms": 2921.64
+    },
+    {
+      "id": "f17",
+      "category": "multi_hop_kg",
+      "question": "《Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models》引用的论文的作者任职机构在哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "引用",
+        "作者",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "W3194782062",
+        "name": "Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.9032,
+        "calibrated_semantic_score": 0.9145
+      },
+      "expanded_nodes": 4,
+      "self_corrected": true,
+      "correction_adopted": true,
+      "final_answer": "被引论文作者任职机构涉及多个国家：Fangxiaoyu Feng、Brian P. Strope 任职于 Google（美国）；Iryna Gurevych 任职于达姆施塔特工业大学（德国）；Tianyu Gao 任职于清华大学（中国）。因此涉及美国、德国、中国。",
+      "elapsed_ms": 2722.03
+    },
+    {
+      "id": "f18",
+      "category": "multi_hop_kg",
+      "question": "Arul Menezes 的合作者的合作者，在哪个国家工作？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "合作",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5017274462",
+        "name": "Arul Menezes",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6359,
+        "calibrated_semantic_score": 0.5226
+      },
+      "expanded_nodes": 4,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "根据图谱路径，Arul Menezes 的合作者 Vikas Raunak 的合作者 Marcin Junczys-Dowmunt 任职于 Microsoft (United States)，该机构位于美国，因此其在美国工作（United States）。",
+      "elapsed_ms": 1255.05
+    },
+    {
+      "id": "f19",
+      "category": "multi_hop_kg",
+      "question": "Allen Huang 的合著者的合著者，任职的机构位于哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "合作",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5063822345",
+        "name": "Allen Huang",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.6263,
+        "calibrated_semantic_score": 0.5158
+      },
+      "expanded_nodes": 4,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "根据图谱路径，Allen Huang 的合著者 Yi Yang 的合著者 Hui Wang 任职于中国人民大学（Renmin University of China），位于中国；另一路径中 Yi Yang 任职于香港科技大学（Hong Kong University of Science and Technology），位于中国香港。故答案为：中国（含中国香港）。",
+      "elapsed_ms": 1578.44
+    },
+    {
+      "id": "f20",
+      "category": "multi_hop_kg",
+      "question": "Jie Tang 一起写论文的人，其合作者所在机构位于哪个国家？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "合作",
+        "任职于",
+        "位于"
+      ],
+      "top_entity": {
+        "entity_id": "A5044791875",
+        "name": "Jie Tang",
+        "entity_type": "研究者",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.5983,
+        "calibrated_semantic_score": 0.4806
+      },
+      "expanded_nodes": 3,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "Jie Tang 的合作者所在机构位于中国和美国：Yanan Zheng 任职于清华大学（Tsinghua University，中国），Liang Zhang 任职于中国人民大学（Renmin University of China，中国），Yuxiao Dong 任职于微软美国（Microsoft (United States)，美国）。",
+      "elapsed_ms": 1846.61
+    },
+    {
+      "id": "e01",
+      "category": "evidence_rag",
+      "question": "论文《Mish: A Self Regularized Non-Monotonic Neural Activation Function》与哪些已有方法做了对比？优势在哪里？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W2969937244",
+        "name": "Mish: A Self Regularized Non-Monotonic Neural Activation Function",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.9057,
+        "calibrated_semantic_score": 0.8976
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "论文将 Mish 与 ReLU、Swish 及其他标准激活函数（standard activation functions）进行了对比。优势在于：使用 Mish 的网络相比 Swish 和 ReLU，Top-1 测试准确率（Top-1 test accuracy）分别提升 0.494% 和 1.671%，且整体表现优于二者。",
+      "elapsed_ms": 825.27
+    },
+    {
+      "id": "e02",
+      "category": "evidence_rag",
+      "question": "论文《Simple and Effective Masked Diffusion Language Models》与哪些已有方法做了对比？优势在哪里？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W4415800813",
+        "name": "Simple and Effective Masked Diffusion Language Models",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8822,
+        "calibrated_semantic_score": 0.9034
+      },
+      "expanded_nodes": 0,
+      "self_corrected": true,
+      "correction_adopted": false,
+      "final_answer": "该论文与自回归方法（autoregressive, AR）及已有扩散模型（diffusion models）做了对比。优势在于：在扩散模型中达到新的最先进水平（new state-of-the-art among diffusion models），并缩小了扩散与自回归方法在语言建模上的显著性能差距，困惑度接近自回归方法（approaches AR perplexity）。（依据：doc_W4415800813）",
+      "elapsed_ms": 2564.81
+    },
+    {
+      "id": "e03",
+      "category": "evidence_rag",
+      "question": "论文《KBot: A Knowledge Graph Based ChatBot for Natural Language Understanding Over Linked Data》提出的模型由哪些部分组成？",
+      "answerable": true,
+      "passed": false,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W3048922236",
+        "name": "KBot: A Knowledge Graph Based ChatBot for Natural Language Understanding Over Linked Data",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.9135,
+        "calibrated_semantic_score": 0.9158
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "根据证据，KBot 采用基于意图分类（intent classification）与自然语言理解（natural language understanding）的机器学习方法，用于理解用户意图并生成 SPARQL 查询；同时处理 myPersonality 社交网络数据集并加入现有知识库以扩展分析型查询能力。证据未明确列出模型的完整组成模块，故具体组成部分证据不足，无法从现有证据中确认答案。",
+      "elapsed_ms": 636.56
+    },
+    {
+      "id": "e04",
+      "category": "evidence_rag",
+      "question": "论文《SGLang: Efficient Execution of Structured Language Model Programs》提出的模型由哪些部分组成？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W4415797413",
+        "name": "SGLang: Efficient Execution of Structured Language Model Programs",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8884,
+        "calibrated_semantic_score": 0.9021
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "SGLang 由前端语言（frontend language）和运行时（runtime）两部分组成：前端提供生成与并行控制原语以简化编程，运行时通过 RadixAttention 实现 KV cache 复用、用压缩有限状态机加速结构化输出解码等优化来加速执行。",
+      "elapsed_ms": 667.2
+    },
+    {
+      "id": "e05",
+      "category": "evidence_rag",
+      "question": "论文《WaveNet: A Generative Model for Raw Audio》的主要实验结论是什么？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W2519091744",
+        "name": "WaveNet: A Generative Model for Raw Audio",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8738,
+        "calibrated_semantic_score": 0.8757
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "WaveNet在原始音频生成上达到当时最先进水平（state-of-the-art），人类听者评价其在英语和普通话上均比最佳参数化与拼接式系统（parametric and concatenative systems）更自然；单个WaveNet可通过说话人身份条件（speaker identity conditioning）以同等保真度捕捉并切换多位说话人特征；作为判别模型用于音素识别（phoneme recognition）也取得有前景的结果。",
+      "elapsed_ms": 1849.62
+    },
+    {
+      "id": "e06",
+      "category": "evidence_rag",
+      "question": "论文《In-Context Retrieval-Augmented Language Models》要解决什么问题？为什么这个问题重要？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W4388778348",
+        "name": "In-Context Retrieval-Augmented Language Models",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8595,
+        "calibrated_semantic_score": 0.8608
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "该论文要解决现有检索增强语言模型（RALM）需修改LM架构以融入外部信息、导致部署复杂的问题，提出上下文检索增强（In-Context RALM），无需修改预训练LM即可使用。其重要性在于可提升LM grounding的普及度，尤其适用于必须不改动预训练LM或仅通过API访问的场景。",
+      "elapsed_ms": 738.51
+    },
+    {
+      "id": "e07",
+      "category": "evidence_rag",
+      "question": "论文《Similarity-based estimation of word cooccurrence probabilities》报告了哪些性能指标？达到了什么水平？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W2095958485",
+        "name": "Similarity-based estimation of word cooccurrence probabilities",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8917,
+        "calibrated_semantic_score": 0.9063
+      },
+      "expanded_nodes": 0,
+      "self_corrected": true,
+      "correction_adopted": true,
+      "final_answer": "论文报告了两项性能指标：在预测未见二元组（unseen bigrams）时，基于相似度的方法（similarity-based method）使困惑度（perplexity）改善20%；语音识别错误率（speech-recognition error）出现统计显著的降低。",
+      "elapsed_ms": 2365.74
+    },
+    {
+      "id": "e08",
+      "category": "evidence_rag",
+      "question": "论文《Learning Sentence Embeddings with Auxiliary Tasks for Cross-Domain Sentiment Classification》与哪些已有方法做了对比？优势在哪里？",
+      "answerable": true,
+      "passed": false,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W2567698949",
+        "name": "Learning Sentence Embeddings with Auxiliary Tasks for Cross-Domain Sentiment Classification",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8826,
+        "calibrated_semantic_score": 0.9
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "该论文在五个基准数据集（five benchmark datasets）上与若干最先进方法（several state-of-the-art methods）进行了对比，实验结果表明其联合模型（joint model）优于这些方法。但证据未列出具体对比方法的名称，也未说明具体优势指标，因此无法从现有证据中确认具体对比对象与优势细节。",
+      "elapsed_ms": 1454.17
+    },
+    {
+      "id": "e09",
+      "category": "evidence_rag",
+      "question": "论文《LlamaFactory: Unified Efficient Fine-Tuning of 100+ Language Models》研究的是什么任务或问题？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [
+        "主题"
+      ],
+      "top_entity": {
+        "entity_id": "W4402667093",
+        "name": "LlamaFactory: Unified Efficient Fine-Tuning of 100+ Language Models",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.8976,
+        "calibrated_semantic_score": 0.9014
+      },
+      "expanded_nodes": 1,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "该论文研究大语言模型（LLMs）的高效微调问题：高效微调对将大模型适配下游任务至关重要，但在不同模型上实现这些方法需要大量非平凡的工作，因此论文提出统一的高效微调框架（Unified Efficient Fine-Tuning）。",
+      "elapsed_ms": 1733.28
+    },
+    {
+      "id": "e10",
+      "category": "evidence_rag",
+      "question": "论文《Sentiment analysis on Bangla text using extended lexicon dictionary and deep learning algorithms》报告了哪些性能指标？达到了什么水平？",
+      "answerable": true,
+      "passed": true,
+      "abstained": false,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W4206081398",
+        "name": "Sentiment analysis on Bangla text using extended lexicon dictionary and deep learning algorithms",
+        "entity_type": "论文",
+        "score": 0.98,
+        "channel": "exact",
+        "raw_semantic_score": 0.9068,
+        "calibrated_semantic_score": 0.9248
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "该论文报告了验证与测试准确率（validation and testing accuracy）、精确率（precision）、召回率（recall）和F1分数（F1-score）等性能指标；实验结果表明所提出的新长短期记忆（LSTM）模型在情感分析（SA）任务中具有很高的准确率（highly accurate）。",
+      "elapsed_ms": 1878.24
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable_evidence",
+      "question": "论文《One-Shot Voice Conversion by Separating Speaker and Content Representations with Instance Normalization》报告了哪些局限性或未来工作？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W3127781933",
+        "name": "One-Class Learning Towards Synthetic Voice Spoofing Detection",
+        "entity_type": "论文",
+        "score": 0.6282,
+        "channel": "semantic_calibrated",
+        "raw_semantic_score": 0.6589,
+        "calibrated_semantic_score": 0.6282
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 1580.62
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable_evidence",
+      "question": "论文《Inductive Logic Programming: Techniques and Applications》报告的主要结论与其实验设置是否一致？请说明理由。",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "K_inductive_logic_programming",
+        "name": "inductive logic programming",
+        "entity_type": "概念",
+        "score": 0.8482,
+        "channel": "substring",
+        "raw_semantic_score": null,
+        "calibrated_semantic_score": null
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 909.29
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable_evidence",
+      "question": "论文《Improved bottleneck features using pretrained deep neural networks》提出的模型由哪些部分组成？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W1667249920",
+        "name": "Improving deep neural networks using softplus units",
+        "entity_type": "论文",
+        "score": 0.6635,
+        "channel": "semantic_calibrated",
+        "raw_semantic_score": 0.6418,
+        "calibrated_semantic_score": 0.6635
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 1684.58
+    },
+    {
+      "id": "u04",
+      "category": "unanswerable_evidence",
+      "question": "论文《Facilitation of reasoning by realism: Effect or non‐effect?》报告的主要结论与其实验设置是否一致？请说明理由。",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W4385570777",
+        "name": "When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories",
+        "entity_type": "论文",
+        "score": 0.5386,
+        "channel": "semantic_calibrated",
+        "raw_semantic_score": 0.5386,
+        "calibrated_semantic_score": 0.5386
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 968.88
+    },
+    {
+      "id": "u05",
+      "category": "unanswerable_evidence",
+      "question": "论文《Extracting paraphrases from a parallel corpus》在哪些数据集或语料上做了实验？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W2143927888",
+        "name": "Paraphrasing with bilingual parallel corpora",
+        "entity_type": "论文",
+        "score": 0.658,
+        "channel": "semantic_calibrated",
+        "raw_semantic_score": 0.6664,
+        "calibrated_semantic_score": 0.658
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 782.86
+    },
+    {
+      "id": "u06",
+      "category": "out_of_graph_trap",
+      "question": "虚构学者 ZhangSan-NonExistent-2099 的合作者在哪个机构任职？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [
+        "合作",
+        "任职于"
+      ],
+      "top_entity": null,
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：学术知识图谱中未匹配到高置信起点实体，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 742.25
+    },
+    {
+      "id": "u07",
+      "category": "out_of_graph_trap",
+      "question": "论文《Quantum Banana Folding for Mars Tourism 2099》提出了什么架构？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W2941343883",
+        "name": "Implementasi Algoritma Naive Bayes Terhadap Analisis Sentimen Opini Film Pada Twitter",
+        "entity_type": "论文",
+        "score": 0.4314,
+        "channel": "semantic_calibrated",
+        "raw_semantic_score": 0.3558,
+        "calibrated_semantic_score": 0.4314
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 1101.06
+    },
+    {
+      "id": "u08",
+      "category": "out_of_graph_trap",
+      "question": "梁文峰的合作者在 2035 年火星大学发表了哪些论文？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [
+        "合作",
+        "发表于"
+      ],
+      "top_entity": null,
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：学术知识图谱中未匹配到高置信起点实体，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 813.98
+    },
+    {
+      "id": "u09",
+      "category": "out_of_graph_trap",
+      "question": "机构 Atlantis Superintelligence Lab 位于哪个国家？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [
+        "位于"
+      ],
+      "top_entity": null,
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：学术知识图谱中未匹配到高置信起点实体，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 873.06
+    },
+    {
+      "id": "u10",
+      "category": "out_of_graph_trap",
+      "question": "论文《Zero-Evidence Hallucination Benchmark X999》报告了多少 BLEU 分数？",
+      "answerable": false,
+      "passed": true,
+      "abstained": true,
+      "plan_relations": [],
+      "top_entity": {
+        "entity_id": "W4385565351",
+        "name": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+        "entity_type": "论文",
+        "score": 0.4708,
+        "channel": "semantic_calibrated",
+        "raw_semantic_score": 0.4214,
+        "calibrated_semantic_score": 0.4708
+      },
+      "expanded_nodes": 0,
+      "self_corrected": false,
+      "correction_adopted": false,
+      "final_answer": "证据不足：重排 Top-1 证据置信度低于拒答阈值 (0.20)，触发保守拒答。（系统已执行保守拒答，未编造结论）",
+      "elapsed_ms": 947.07
+    }
+  ]
+}

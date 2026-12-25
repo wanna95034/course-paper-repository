@@ -1,0 +1,545 @@
+"""Unified end-to-end KGQA-Hybrid pipeline connecting Modules 1-5 with real-time ablation toggles."""
+
+from __future__ import annotations
+
+import json
+import random
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from kgqa_hybrid.config import load_config, resolve_path
+from kgqa_hybrid.graph import EvidenceDoc, GraphRepository
+from kgqa_hybrid.llm import CachedLLMClient
+from kgqa_hybrid.planner import DualChannelEntityLinker, QueryPlanner
+from kgqa_hybrid.retrieval import RetrievedEvidence
+from kgqa_hybrid.search import (
+    HeuristicFeatureExtractor,
+    MultiHopQuery,
+    PathValueClassifier,
+    SearchProblem,
+    build_engine,
+)
+from kgqa_hybrid.search.features import MANUAL_THETA
+from kgqa_hybrid.verifier import VerificationReport, is_abstention_text
+
+
+@dataclass
+class PipelineOptions:
+    engine_name: str = "Hybrid-A*"
+    budget: int = 100
+    use_llm: bool = True
+    use_calibration: bool = True
+    use_reranker: bool = True
+    use_verifier: bool = True
+    noise_ratio: float = 0.0
+    rerank_threshold: float = 0.30
+    reject_threshold: float = 0.20
+    verify_threshold: float = 0.50
+
+
+class HybridReasoningPipeline:
+    """Orchestrates Planning -> Calibrated Linking -> Multi-Hop Search -> Contrastive Reranking -> NLI Verification."""
+
+    def __init__(self, cfg: dict[str, Any] | None = None, load_neural: bool = True) -> None:
+        self.cfg = cfg or load_config()
+        self.graph = GraphRepository.from_dir(resolve_path(self.cfg["project"]["data_dir"]))
+        self.extractor = HeuristicFeatureExtractor(self.graph)
+
+        llm_cfg = self.cfg.get("llm", {})
+        self.llm = CachedLLMClient(
+            base_url=llm_cfg.get("base_url"),
+            model=llm_cfg.get("model"),
+            cache_path=llm_cfg.get("cache_file", "outputs/cache/llm_cache.jsonl"),
+            temperature=llm_cfg.get("temperature", 0.1),
+            max_tokens=llm_cfg.get("max_tokens", 512),
+        )
+        self.planner = QueryPlanner(self.graph, llm=self.llm)
+
+        # Load trained GA theta & path classifier if available
+        self.theta_legacy = dict(MANUAL_THETA)
+        self.theta_improved = dict(MANUAL_THETA)
+        ga_path = resolve_path("outputs/models/ga_theta.json")
+        if ga_path.exists():
+            ga_data = json.loads(ga_path.read_text(encoding="utf-8"))
+            self.theta_legacy = ga_data.get("legacy_saturated", {}).get("best_theta", MANUAL_THETA)
+            self.theta_improved = ga_data.get("improved_pareto", {}).get("best_theta", MANUAL_THETA)
+
+        clf_path = resolve_path("outputs/models/path_classifier.json")
+        self.classifier = PathValueClassifier.load(clf_path) if clf_path.exists() else None
+
+        # Optional neural components (lazy/loaded cleanly when PyTorch & weights exist)
+        self.encoder = None
+        self.lfcu = None
+        self.calibrator = None
+        self.reranker = None
+        self.verifier = None
+        self._doc_list: list[EvidenceDoc] = self.graph.all_evidence_docs()
+        self._doc_raw_embs: np.ndarray | None = None
+        self._doc_cal_embs: np.ndarray | None = None
+        self._entity_ids_indexed: list[str] = []
+        self._entity_raw_embs: np.ndarray | None = None
+        self._entity_cal_embs: np.ndarray | None = None
+
+        if load_neural:
+            self._init_neural_modules()
+
+        self.linker = DualChannelEntityLinker(
+            self.graph,
+            entity_ids=self._entity_ids_indexed,
+            raw_embeddings=self._entity_raw_embs,
+            cal_embeddings=self._entity_cal_embs,
+            encode_fn=self._encode_queries if self.encoder is not None else None,
+            calibrate_query_fn=self._calibrate_single_vector if self.calibrator is not None else None,
+        )
+
+    def _init_neural_modules(self) -> None:
+        try:
+            import torch
+            from kgqa_hybrid.calibration import DistributionCalibrator, LearnableFeatureCalibrationUnit
+            from kgqa_hybrid.retrieval import DenseSemanticEncoder, RerankerInferenceService
+            from kgqa_hybrid.verifier import FactualityVerifierService
+
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            self.encoder = DenseSemanticEncoder(
+                model_name=self.cfg["retrieval"]["encoder_model"],
+                device=device,
+                max_length=self.cfg["retrieval"]["max_length_encoder"],
+            )
+
+            cal_ckpt = resolve_path("outputs/models/lfcu_calibrator.pt")
+            if cal_ckpt.exists():
+                state = torch.load(cal_ckpt, map_location="cpu", weights_only=False)
+                self.lfcu = LearnableFeatureCalibrationUnit(
+                    feat_dim=state["feat_dim"],
+                    reduction=state["reduction"],
+                    residual_scale=state.get("residual_scale", 0.12),
+                ).to(device)
+                self.lfcu.load_state_dict(state["lfcu_state"])
+                self.lfcu.eval()
+
+                cal_cfg = state["cal_cfg"]
+                self.calibrator = DistributionCalibrator(
+                    feat_dim=state["feat_dim"],
+                    use_tukey=True,
+                    signed_tukey=True,
+                    tukey_lambda=cal_cfg["tukey_lambda"],
+                    use_dc=True,
+                    top_k=cal_cfg["top_k"],
+                    alpha=cal_cfg["dc_alpha"],
+                    shrinkage=cal_cfg["shrinkage"],
+                ).to(device)
+                self.calibrator.base_means = state["calibrator_state"]["base_means"].to(device)
+                self.calibrator.base_vars = state["calibrator_state"]["base_vars"].to(device)
+                self.calibrator.eval()
+
+            # Load or build cached dense index for evidence docs & top entities (fast startup)
+            self._load_or_build_embedding_cache(device)
+
+            rr_ckpt = resolve_path("outputs/checkpoints/reranker")
+            rr_src = rr_ckpt if rr_ckpt.exists() else self.cfg["retrieval"]["reranker_model"]
+            self.reranker = RerankerInferenceService(
+                model_path_or_name=rr_src,
+                device=device,
+                max_length=self.cfg["retrieval"]["max_length_reranker"],
+                score_threshold=self.cfg["retrieval"]["rerank_threshold"],
+                reject_threshold=self.cfg["retrieval"]["reject_threshold"],
+                top_k_keep=self.cfg["retrieval"]["top_k_keep"],
+            )
+
+            vf_ckpt = resolve_path("outputs/checkpoints/verifier")
+            vf_src = vf_ckpt if (vf_ckpt / "heads.pt").exists() else self.cfg["verifier"]["model_name"]
+            self.verifier = FactualityVerifierService(
+                checkpoint_or_model=vf_src,
+                device=device,
+                max_length=self.cfg["verifier"]["max_length"],
+                entail_weight=self.cfg["verifier"]["entail_weight"],
+                verify_threshold=self.cfg["verifier"]["verify_threshold"],
+            )
+        except Exception as exc:
+            print(f"[Pipeline] Neural module init warning (falling back to lightweight mode): {exc}")
+
+    def _load_or_build_embedding_cache(self, device: str) -> None:
+        import torch
+
+        cache_file = resolve_path("outputs/cache/dense_index.npz")
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        doc_texts = [d.text for d in self._doc_list]
+        ent_subset = [e for e in self.graph.entities.values() if e.entity_type in ("论文", "研究者", "机构", "概念")]
+        self._entity_ids_indexed = [e.entity_id for e in ent_subset]
+
+        if cache_file.exists():
+            data = np.load(cache_file)
+            if data["doc_raw"].shape[0] == len(doc_texts) and data["ent_raw"].shape[0] == len(ent_subset):
+                self._doc_raw_embs = data["doc_raw"]
+                self._ent_raw_unnorm = data["ent_raw_unnorm"]
+                self._entity_raw_embs = data["ent_raw"]
+            else:
+                self._doc_raw_embs = None
+
+        if self._doc_raw_embs is None and self.encoder is not None:
+            doc_unnorm = self.encoder.encode(doc_texts, batch_size=64, is_query=False, normalize=False)
+            self._doc_raw_embs = doc_unnorm / np.maximum(np.linalg.norm(doc_unnorm, axis=1, keepdims=True), 1e-8)
+            ent_texts = [f"{e.entity_type}: {e.name}" for e in ent_subset]
+            self._ent_raw_unnorm = self.encoder.encode(ent_texts, batch_size=64, is_query=False, normalize=False)
+            self._entity_raw_embs = self._ent_raw_unnorm / np.maximum(
+                np.linalg.norm(self._ent_raw_unnorm, axis=1, keepdims=True), 1e-8
+            )
+            np.savez_compressed(
+                cache_file,
+                doc_raw=self._doc_raw_embs,
+                ent_raw=self._entity_raw_embs,
+                ent_raw_unnorm=self._ent_raw_unnorm,
+            )
+
+        if self.lfcu is not None and self.calibrator is not None and self._doc_raw_embs is not None:
+            with torch.no_grad():
+                d_t = torch.tensor(self._doc_raw_embs, dtype=torch.float32, device=device)
+                d_cal = self.calibrator.calibrate_query_embedding(self.lfcu(d_t), blend=0.05).cpu().numpy()
+                self._doc_cal_embs = d_cal
+
+                e_t = torch.tensor(self._ent_raw_unnorm, dtype=torch.float32, device=device)
+                e_cal = self.calibrator.calibrate_query_embedding(self.lfcu(e_t), blend=0.05).cpu().numpy()
+                self._entity_cal_embs = e_cal
+
+    def _encode_queries(self, texts: list[str]) -> np.ndarray:
+        assert self.encoder is not None
+        return self.encoder.encode(texts, batch_size=16, is_query=True, normalize=False)
+
+    def _calibrate_single_vector(self, raw_vec: np.ndarray) -> np.ndarray:
+        import torch
+
+        assert self.lfcu is not None and self.calibrator is not None
+        device = next(self.lfcu.parameters()).device
+        with torch.no_grad():
+            t = torch.tensor(raw_vec, dtype=torch.float32, device=device).unsqueeze(0)
+            cal = self.calibrator.calibrate_query_embedding(self.lfcu(t), blend=0.05).squeeze(0).cpu().numpy()
+        return cal
+
+    def retrieve_evidence(
+        self,
+        question: str,
+        top_n: int = 8,
+        use_calibration: bool = True,
+        boost_paper_ids: set[str] | None = None,
+        noise_ratio: float = 0.0,
+        seed: int = 42,
+    ) -> list[RetrievedEvidence]:
+        """Dense retrieval over paper evidence docs with optional calibration & controlled noise injection."""
+        if not self._doc_list:
+            return []
+
+        if self.encoder is not None and self._doc_raw_embs is not None:
+            q_raw = self.encoder.encode([question], batch_size=1, is_query=True, normalize=False)[0]
+            if use_calibration and self._doc_cal_embs is not None and self.calibrator is not None:
+                q_vec = self._calibrate_single_vector(q_raw)
+                sims = self._doc_cal_embs @ q_vec
+            else:
+                q_vec = q_raw / max(float(np.linalg.norm(q_raw)), 1e-8)
+                sims = self._doc_raw_embs @ q_vec
+            order = np.argsort(-sims)
+        else:
+            # Lexical token overlap fallback when neural encoder is disabled
+            q_tokens = set(question.lower().split())
+            sims = np.array(
+                [len(q_tokens & set(d.text.lower().split())) / max(1, len(q_tokens)) for d in self._doc_list],
+                dtype=np.float32,
+            )
+            order = np.argsort(-sims)
+
+        candidates: list[RetrievedEvidence] = []
+        seen_ids: set[str] = set()
+
+        # First prioritize papers explicitly discovered on KG multi-hop search paths
+        if boost_paper_ids:
+            for pid in boost_paper_ids:
+                for doc in self.graph.docs_for_paper(pid):
+                    if doc.doc_id in seen_ids:
+                        continue
+                    seen_ids.add(doc.doc_id)
+                    idx = self._doc_list.index(doc) if doc in self._doc_list else -1
+                    sc = float(sims[idx]) if idx >= 0 else 0.85
+                    candidates.append(
+                        RetrievedEvidence(
+                            doc_id=doc.doc_id,
+                            paper_id=doc.paper_id,
+                            paper_title=doc.paper_title,
+                            text=doc.text,
+                            retrieval_score=min(1.0, sc + 0.12),
+                            rerank_score=min(1.0, sc + 0.12),
+                            kept=True,
+                            is_noise=False,
+                            source="kg_linked_paper",
+                        )
+                    )
+
+        for idx in order[: top_n * 2]:
+            if len(candidates) >= top_n:
+                break
+            doc = self._doc_list[int(idx)]
+            if doc.doc_id in seen_ids:
+                continue
+            seen_ids.add(doc.doc_id)
+            sc = float(sims[int(idx)])
+            candidates.append(
+                RetrievedEvidence(
+                    doc_id=doc.doc_id,
+                    paper_id=doc.paper_id,
+                    paper_title=doc.paper_title,
+                    text=doc.text,
+                    retrieval_score=sc,
+                    rerank_score=sc,
+                    kept=True,
+                    is_noise=False,
+                    source="dense_retrieval",
+                )
+            )
+
+        # Controlled noise injection for robustness experiments / interactive demo
+        if noise_ratio > 0.0 and len(self._doc_list) > 20:
+            rng = random.Random(seed)
+            n_noise = max(1, int(round(top_n * noise_ratio)))
+            noise_pool = [d for d in self._doc_list if d.doc_id not in seen_ids]
+            for nd in rng.sample(noise_pool, k=min(n_noise, len(noise_pool))):
+                candidates.append(
+                    RetrievedEvidence(
+                        doc_id=f"noise_{nd.doc_id}",
+                        paper_id=nd.paper_id,
+                        paper_title=nd.paper_title,
+                        text=nd.text,
+                        retrieval_score=0.45,
+                        rerank_score=0.45,
+                        kept=True,
+                        is_noise=True,
+                        source="injected_noise",
+                    )
+                )
+
+        return candidates
+
+    def _generate_answer(
+        self,
+        question: str,
+        evidence_pairs: list[tuple[str, str]],
+        use_llm: bool = True,
+        diagnostic_hint: str | None = None,
+    ) -> str:
+        if not evidence_pairs:
+            return "证据不足，无法从现有学术图谱与论文证据库中确认答案（已执行保守拒答）。"
+
+        ev_block = "\n".join(f"[{eid}] {txt}" for eid, txt in evidence_pairs[:5])
+        if not use_llm or not self.llm.is_available:
+            # Clean deterministic offline summary directly citing verified evidence
+            return f"根据已验证的多跳图谱与论文证据：{evidence_pairs[0][1][:220]}"
+
+        sys_prompt = (
+            "你是严谨的学术知识问答助手。你必须严格仅依据提供的【多跳图谱路径与论文证据】作答，"
+            "用简洁准确的中文回答（≤160字），并在括号中保留关键英文术语。严禁编造证据中未出现的模型、数据、指标或结论；"
+            "如果证据不足以回答问题，请明确回复“证据不足，无法从现有证据中确认答案”。"
+        )
+        user_prompt = f"问题：{question}\n\n【多跳图谱路径与论文证据】\n{ev_block}"
+        if diagnostic_hint:
+            user_prompt += f"\n\n【事实一致性校验修正提示】\n{diagnostic_hint}\n请严格按上述提示修正回答，删除无证据支撑的内容。"
+
+        ans, _ = self.llm.complete(sys_prompt, user_prompt, tag="qa_answer")
+        return ans
+
+    def answer(self, question: str, opts: PipelineOptions | None = None) -> dict[str, Any]:
+        """Execute complete 5-stage reasoning & hallucination-suppression pipeline."""
+        t0 = time.perf_counter()
+        opt = opts or PipelineOptions()
+
+        # Stage 1: LLM Query Planning
+        plan = self.planner.plan(question, use_llm=opt.use_llm)
+
+        # Stage 2: Dual-Channel Entity Linking (with/without Module 2 calibration)
+        candidates = self.linker.link(
+            plan.start_entity_text or question,
+            top_k=5,
+            use_calibration=opt.use_calibration,
+        )
+        top_entity = candidates[0] if candidates else None
+
+        # Stage 3: Multi-Hop KG Search (if relation constraints exist and entity linked)
+        search_dict: dict[str, Any] | None = None
+        kg_evidence_pairs: list[tuple[str, str]] = []
+        boost_papers: set[str] = set()
+        kg_answers_named: list[dict[str, str]] = []
+
+        if top_entity is not None and top_entity.entity_type == "论文":
+            boost_papers.add(top_entity.entity_id)
+
+        if top_entity is not None and plan.relation_constraints:
+            q_obj = MultiHopQuery(
+                question_id="live",
+                question_text=question,
+                start_entity_id=top_entity.entity_id,
+                relation_constraints=tuple(plan.relation_constraints),
+                answer_type_constraint=plan.answer_type,
+                max_hops=len(plan.relation_constraints),
+            )
+            engine = build_engine(
+                opt.engine_name,
+                self.graph,
+                extractor=self.extractor,
+                theta_legacy=self.theta_legacy,
+                theta_improved=self.theta_improved,
+                classifier=self.classifier,
+            )
+            res = engine.search(q_obj, budget=opt.budget, seed=42)
+            search_dict = res.to_dict()
+
+            # Bounded enumeration for complete entity set on set queries
+            prob = SearchProblem(self.graph, q_obj)
+            all_ans, all_paths, truncated = prob.enumerate_all_answers(max_expansions=300)
+            merged_ans = list(dict.fromkeys(res.found_answers + all_ans))
+            search_dict["all_found_answers"] = [
+                {"entity_id": aid, "name": self.graph.entity_name(aid), "type": self.graph.entity_type(aid)}
+                for aid in merged_ans[:20]
+            ]
+            search_dict["truncated"] = truncated
+            kg_answers_named = search_dict["all_found_answers"]
+
+            if res.winning_path:
+                ev_str = self.graph.format_path_as_evidence(res.winning_path, res.winning_relations)
+                kg_evidence_pairs.append(("kg_path_main", f"多跳图谱路径证据：{ev_str}"))
+                for nid in res.winning_path:
+                    if self.graph.entity_type(nid) == "论文":
+                        boost_papers.add(nid)
+            for idx, p in enumerate(all_paths[:4]):
+                ev_s = self.graph.format_path_as_evidence(p, plan.relation_constraints)
+                if ev_s and not any(ev_s in existing for _, existing in kg_evidence_pairs):
+                    kg_evidence_pairs.append((f"kg_path_{idx+1}", f"补充图谱路径：{ev_s}"))
+
+        # Stage 4: Contrastive Evidence Retrieval & Cross-Encoder Reranking
+        retrieved_docs: list[RetrievedEvidence] = []
+        should_abstain = False
+        abstention_reason = ""
+
+        if plan.task_mode == "hybrid_text" or not kg_evidence_pairs:
+            raw_docs = self.retrieve_evidence(
+                question,
+                top_n=self.cfg["retrieval"]["top_n_retrieve"],
+                use_calibration=opt.use_calibration,
+                boost_paper_ids=boost_papers,
+                noise_ratio=opt.noise_ratio,
+            )
+            if opt.use_reranker and self.reranker is not None:
+                retrieved_docs, should_abstain = self.reranker.filter_and_rank(
+                    question,
+                    raw_docs,
+                    score_threshold=opt.rerank_threshold,
+                    reject_threshold=opt.reject_threshold,
+                    top_k_keep=self.cfg["retrieval"]["top_k_keep"],
+                )
+                if should_abstain and not kg_evidence_pairs:
+                    abstention_reason = f"重排 Top-1 证据置信度低于拒答阈值 ({opt.reject_threshold:.2f})，触发保守拒答。"
+            else:
+                # Without reranker: keep top-3 raw retrieved docs directly (vulnerable to noise)
+                for idx, d in enumerate(raw_docs):
+                    d.kept = idx < self.cfg["retrieval"]["top_k_keep"]
+                retrieved_docs = raw_docs
+
+        # Check KG-only abstention (out-of-graph entity or no legal path found)
+        if plan.task_mode == "set" and not kg_evidence_pairs:
+            if top_entity is None or top_entity.score < 0.65:
+                should_abstain = True
+                abstention_reason = "学术知识图谱中未匹配到高置信起点实体，触发保守拒答。"
+            elif search_dict and not search_dict.get("all_found_answers"):
+                should_abstain = True
+                abstention_reason = "多跳搜索未在图谱中找到满足关系约束的合法推理路径，触发保守拒答。"
+
+        kept_doc_pairs = [(d.doc_id, d.text) for d in retrieved_docs if d.kept]
+        all_evidence_pairs = kg_evidence_pairs + kept_doc_pairs
+
+        # Stage 5: Answer Generation + NLI Dual-Head Factuality Verification & Constrained Self-Correction
+        initial_answer = ""
+        final_answer = ""
+        verification_before: VerificationReport | None = None
+        verification_after: VerificationReport | None = None
+        self_corrected = False
+        correction_adopted = False
+
+        if should_abstain:
+            initial_answer = f"证据不足：{abstention_reason}（系统已执行保守拒答，未编造结论）"
+            final_answer = initial_answer
+            verification_before = VerificationReport(
+                overall_score=1.0,
+                has_hallucination=False,
+                is_abstention=True,
+                diagnostic_hint=abstention_reason,
+            )
+        else:
+            if plan.task_mode == "set" and kg_answers_named and not opt.use_llm:
+                names = "、".join(a["name"] for a in kg_answers_named[:8])
+                initial_answer = f"通过 {opt.engine_name} 多跳图谱搜索，共找到 {len(kg_answers_named)} 个满足条件的实体：{names}。"
+            else:
+                initial_answer = self._generate_answer(question, all_evidence_pairs, use_llm=opt.use_llm)
+
+            final_answer = initial_answer
+            if opt.use_verifier and self.verifier is not None and not is_abstention_text(initial_answer):
+                verification_before = self.verifier.verify_answer(
+                    initial_answer, all_evidence_pairs, threshold=opt.verify_threshold
+                )
+                if verification_before.has_hallucination and opt.use_llm and self.llm.is_available:
+                    self_corrected = True
+                    revised = self._generate_answer(
+                        question,
+                        all_evidence_pairs,
+                        use_llm=True,
+                        diagnostic_hint=verification_before.diagnostic_hint,
+                    )
+                    verification_after = self.verifier.verify_answer(
+                        revised, all_evidence_pairs, threshold=opt.verify_threshold
+                    )
+                    gain = verification_after.overall_score - verification_before.overall_score
+                    min_gain = float(self.cfg["verifier"]["min_correction_gain"])
+                    if verification_after.is_abstention or gain >= min_gain:
+                        final_answer = revised
+                        correction_adopted = True
+
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        return {
+            "question": question,
+            "options": opt.__dict__,
+            "plan": plan.to_dict(),
+            "linked_entities": [c.to_dict() for c in candidates],
+            "search": search_dict,
+            "evidences": [d.to_dict() for d in retrieved_docs],
+            "kg_evidences": [{"id": eid, "text": txt} for eid, txt in kg_evidence_pairs],
+            "abstained": should_abstain or is_abstention_text(final_answer),
+            "abstention_reason": abstention_reason,
+            "initial_answer": initial_answer,
+            "final_answer": final_answer,
+            "self_corrected": self_corrected,
+            "correction_adopted": correction_adopted,
+            "verification_before": verification_before.to_dict() if verification_before else None,
+            "verification_after": verification_after.to_dict() if verification_after else None,
+            "elapsed_ms": round(elapsed_ms, 2),
+        }
+
+    def compare_engines(self, start_entity_id: str, relations: list[str], answer_type: str | None, budget: int = 100) -> dict[str, Any]:
+        q_obj = MultiHopQuery(
+            question_id="compare",
+            question_text=f"{self.graph.entity_name(start_entity_id)} -> {' -> '.join(relations)}",
+            start_entity_id=start_entity_id,
+            relation_constraints=tuple(relations),
+            answer_type_constraint=answer_type,
+            max_hops=len(relations),
+        )
+        engine_names = ["BFS", "Manual-A*", "Legacy-GA-A*", "Improved-GA-A*", "MCTS", "Hybrid-A*", "Hybrid-MCTS"]
+        results = {}
+        for ename in engine_names:
+            eng = build_engine(
+                ename,
+                self.graph,
+                extractor=self.extractor,
+                theta_legacy=self.theta_legacy,
+                theta_improved=self.theta_improved,
+                classifier=self.classifier,
+            )
+            results[ename] = eng.search(q_obj, budget=budget, seed=42).to_dict()
+        return {"query": asdict(q_obj), "results": results}

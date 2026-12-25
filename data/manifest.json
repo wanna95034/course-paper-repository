@@ -1,0 +1,63 @@
+{
+  "graph": {
+    "total_entities": 10597,
+    "total_triples": 57597,
+    "total_relations": 12,
+    "total_evidence_docs": 3000,
+    "added_papers": 2832,
+    "added_concepts": 1499,
+    "added_concept_edges": 4301
+  },
+  "dataset_a": {
+    "train": {
+      "count": 420,
+      "hops": {
+        "2": 120,
+        "3": 180,
+        "4": 120
+      }
+    },
+    "val": {
+      "count": 141,
+      "hops": {
+        "2": 40,
+        "3": 61,
+        "4": 40
+      }
+    },
+    "test": {
+      "count": 139,
+      "hops": {
+        "2": 40,
+        "3": 59,
+        "4": 40
+      }
+    }
+  },
+  "dataset_b": {
+    "train": {
+      "total": 700,
+      "answerable": 600,
+      "unanswerable": 100
+    },
+    "val": {
+      "total": 150,
+      "answerable": 120,
+      "unanswerable": 30
+    },
+    "test": {
+      "total": 250,
+      "answerable": 200,
+      "unanswerable": 50
+    }
+  },
+  "dataset_c": {
+    "total": 40,
+    "by_category": {
+      "multi_hop_kg": 20,
+      "evidence_rag": 10,
+      "unanswerable_evidence": 5,
+      "out_of_graph_trap": 5
+    }
+  }
+}
