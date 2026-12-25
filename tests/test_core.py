@@ -145,9 +145,20 @@ def test_calibration_signed_tukey_and_shrinkage_dc() -> None:
 
 
 def test_claim_splitting_and_abstention_regression() -> None:
-    """Regression test (P1 #3): true abstentions detected; partial caveats (e03/e08) NOT falsely flagged."""
+    """Regression test (P0/P1): initials & abbreviations must NOT split claims; true abstentions detected cleanly."""
     claims = split_atomic_claims("该论文提出 ReasoNet 架构。同时引入强化学习控制终止状态。")
     assert len(claims) == 2
+    # P0 regression: English initials & academic abbreviations must not split a single sentence
+    name_claim = (
+        "Federico Lebrón 的合作者分别任职于 Google (United States) "
+        "(James Lee-Thorp、Sumit K. Sanghai) 和 University of Southern California (Michiel de Jong)。"
+    )
+    assert len(split_atomic_claims(name_claim)) == 1
+    assert "Sumit K. Sanghai" in split_atomic_claims(name_claim)[0]
+    abbr_claims = split_atomic_claims("Vaswani et al. proposed Transformer in the U.S. market. It achieved 28.4 BLEU.")
+    assert len(abbr_claims) == 2
+    assert "Vaswani et al." in abbr_claims[0]
+    assert "U.S. market" in abbr_claims[0]
     assert is_abstention_text("证据不足，无法从现有证据中确认答案。")
     assert is_abstention_text("很抱歉，检索到的证据中未提及该问题的答案，无法确定。")
     assert not is_abstention_text("ReasoNet 在机器阅读理解任务上表现优异。")

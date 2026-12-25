@@ -917,9 +917,9 @@ async function loadCalibrationView() {
   const dr = d.drift_diagnostics;
   const fisherGain = dr.fisher_gain_pct != null ? `+${dr.fisher_gain_pct}%` : `${dr.calibrated.fisher_ratio}`;
   document.getElementById("cal-kpis").innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">新类到基类距离 (blend=0.05)</div><div class="kpi-val">${dr.raw.base_dist_l2} → ${dr.calibrated.base_dist_l2}</div><div class="kpi-sub">跨类中心偏移显著收敛</div></div>
-    <div class="kpi-card"><div class="kpi-label">Fisher 判别比增益</div><div class="kpi-val">${fisherGain}</div><div class="kpi-sub">类间可分性提升</div></div>
-    <div class="kpi-card"><div class="kpi-label">通道平均偏度 |Skew|</div><div class="kpi-val">${dr.raw.mean_abs_skewness} → ${dr.calibrated.mean_abs_skewness}</div><div class="kpi-sub">Signed-Tukey 纠偏</div></div>
+    <div class="kpi-card"><div class="kpi-label">新类到基类距离 (blend=0.05)</div><div class="kpi-val">${dr.raw.base_dist_l2} → ${dr.calibrated.base_dist_l2}</div><div class="kpi-sub">真实部署混合比实测（判别增益见右）</div></div>
+    <div class="kpi-card"><div class="kpi-label">Fisher 判别比增益</div><div class="kpi-val">${fisherGain}</div><div class="kpi-sub">类间可分性显著提升</div></div>
+    <div class="kpi-card"><div class="kpi-label">通道平均偏度 |Skew|</div><div class="kpi-val">${dr.raw.mean_abs_skewness} → ${dr.calibrated.mean_abs_skewness}</div><div class="kpi-sub">Signed-Tukey 变换后通道偏度实测</div></div>
     <div class="kpi-card"><div class="kpi-label">尺度不变 Fisher 判别比</div><div class="kpi-val">${dr.raw.fisher_ratio} → ${dr.calibrated.fisher_ratio}</div><div class="kpi-sub">19 基类 / 17 新类零泄露</div></div>
   `;
   renderCalibrationCharts(d);

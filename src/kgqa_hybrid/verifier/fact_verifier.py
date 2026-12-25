@@ -46,10 +46,23 @@ LEAD_NO_EVIDENCE_HINTS = (
 )
 
 
+_ABBREV_DOT_RE = re.compile(
+    r"(?:"
+    r"\b(?:et\s+al|e\.g|i\.e|vs|Dr|Prof|Mr|Mrs|Ms|St|Jr|Sr|Fig|Eq|Sec|Tab|No|Vol|pp|Inc|Ltd|Co|U\.S|U\.K)"
+    r"|\b[A-Z]"
+    r")\.(?=\s)",
+)
+
+
 def split_atomic_claims(text: str) -> list[str]:
-    """Split Chinese/English answer into atomic sentences/clauses for fine-grained factuality checking."""
-    raw = re.split(r"[。！？；\n]+|(?<=\.)\s+", (text or "").strip())
-    claims = [c.strip(" -•*1234567890.、：:") for c in raw if len(c.strip()) >= 6]
+    """Split Chinese/English answer into atomic sentences/clauses while protecting initials & abbreviations."""
+    protected = _ABBREV_DOT_RE.sub(lambda m: m.group(0)[:-1] + "\u2060", (text or "").strip())
+    raw = re.split(r"[。！？；\n]+|(?<=\.)\s+", protected)
+    claims = [
+        c.replace("\u2060", ".").strip(" -•*1234567890.、：:")
+        for c in raw
+        if len(c.replace("\u2060", ".").strip()) >= 6
+    ]
     return claims
 
 

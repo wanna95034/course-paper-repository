@@ -94,9 +94,11 @@ class HybridReasoningPipeline:
             self._demo_doc_count = len(demo_docs)
         self._doc_id_to_idx: dict[str, int] = {d.doc_id: i for i, d in enumerate(self._doc_list)}
         self._doc_raw_embs: np.ndarray | None = None
+        self._doc_raw_unnorm: np.ndarray | None = None
         self._doc_cal_embs: np.ndarray | None = None
         self._entity_ids_indexed: list[str] = []
         self._entity_raw_embs: np.ndarray | None = None
+        self._ent_raw_unnorm: np.ndarray | None = None
         self._entity_cal_embs: np.ndarray | None = None
 
         if load_neural:
@@ -221,12 +223,18 @@ class HybridReasoningPipeline:
 
         if cache_file.exists():
             data = np.load(cache_file)
-            if data["doc_raw"].shape[0] == len(doc_texts) and data["ent_raw"].shape[0] == len(ent_subset):
+            if (
+                "doc_raw_unnorm" in data
+                and data["doc_raw"].shape[0] == len(doc_texts)
+                and data["ent_raw"].shape[0] == len(ent_subset)
+            ):
                 self._doc_raw_embs = data["doc_raw"]
+                self._doc_raw_unnorm = data["doc_raw_unnorm"]
                 self._ent_raw_unnorm = data["ent_raw_unnorm"]
                 self._entity_raw_embs = data["ent_raw"]
             else:
                 self._doc_raw_embs = None
+                self._doc_raw_unnorm = None
 
         # Fast-path: reuse base 3,000 doc + entity embeddings and encode only the isolated demo pack
         if (
@@ -238,25 +246,30 @@ class HybridReasoningPipeline:
         ):
             base_data = np.load(base_cache_file)
             if (
-                base_data["doc_raw"].shape[0] == self._base_doc_count
+                "doc_raw_unnorm" in base_data
+                and base_data["doc_raw"].shape[0] == self._base_doc_count
                 and base_data["ent_raw"].shape[0] == len(ent_subset)
             ):
                 demo_texts = doc_texts[self._base_doc_count :]
                 demo_unnorm = self.encoder.encode(demo_texts, batch_size=32, is_query=False, normalize=False)
                 demo_raw = demo_unnorm / np.maximum(np.linalg.norm(demo_unnorm, axis=1, keepdims=True), 1e-8)
+                self._doc_raw_unnorm = np.vstack([base_data["doc_raw_unnorm"], demo_unnorm])
                 self._doc_raw_embs = np.vstack([base_data["doc_raw"], demo_raw])
                 self._ent_raw_unnorm = base_data["ent_raw_unnorm"]
                 self._entity_raw_embs = base_data["ent_raw"]
                 np.savez_compressed(
                     cache_file,
                     doc_raw=self._doc_raw_embs,
+                    doc_raw_unnorm=self._doc_raw_unnorm,
                     ent_raw=self._entity_raw_embs,
                     ent_raw_unnorm=self._ent_raw_unnorm,
                 )
 
         if self._doc_raw_embs is None and self.encoder is not None:
-            doc_unnorm = self.encoder.encode(doc_texts, batch_size=64, is_query=False, normalize=False)
-            self._doc_raw_embs = doc_unnorm / np.maximum(np.linalg.norm(doc_unnorm, axis=1, keepdims=True), 1e-8)
+            self._doc_raw_unnorm = self.encoder.encode(doc_texts, batch_size=64, is_query=False, normalize=False)
+            self._doc_raw_embs = self._doc_raw_unnorm / np.maximum(
+                np.linalg.norm(self._doc_raw_unnorm, axis=1, keepdims=True), 1e-8
+            )
             ent_texts = [f"{e.entity_type}: {e.name}" for e in ent_subset]
             self._ent_raw_unnorm = self.encoder.encode(ent_texts, batch_size=64, is_query=False, normalize=False)
             self._entity_raw_embs = self._ent_raw_unnorm / np.maximum(
@@ -265,13 +278,14 @@ class HybridReasoningPipeline:
             np.savez_compressed(
                 cache_file,
                 doc_raw=self._doc_raw_embs,
+                doc_raw_unnorm=self._doc_raw_unnorm,
                 ent_raw=self._entity_raw_embs,
                 ent_raw_unnorm=self._ent_raw_unnorm,
             )
 
-        if self.lfcu is not None and self.calibrator is not None and self._doc_raw_embs is not None:
+        if self.lfcu is not None and self.calibrator is not None and self._doc_raw_unnorm is not None:
             with torch.no_grad():
-                d_t = torch.tensor(self._doc_raw_embs, dtype=torch.float32, device=device)
+                d_t = torch.tensor(self._doc_raw_unnorm, dtype=torch.float32, device=device)
                 d_cal = self.calibrator.calibrate_query_embedding(self.lfcu(d_t), blend=self._query_blend).cpu().numpy()
                 self._doc_cal_embs = d_cal
 
