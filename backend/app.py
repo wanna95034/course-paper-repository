@@ -29,7 +29,11 @@ def get_pipeline() -> HybridReasoningPipeline:
     global _pipeline
     if _pipeline is None:
         load_neural = os.environ.get("KGQA_LOAD_NEURAL", "1") != "0"
-        _pipeline = HybridReasoningPipeline(cfg=load_config(), load_neural=load_neural)
+        _pipeline = HybridReasoningPipeline(
+            cfg=load_config(),
+            load_neural=load_neural,
+            include_demo_corpus=True,
+        )
     return _pipeline
 
 
@@ -72,9 +76,11 @@ def serve_index():
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     pipe = get_pipeline()
+    graph_summary = pipe.graph.summary()
+    graph_summary["demo_evidence_docs"] = pipe._demo_doc_count
     return {
         "status": "ok",
-        "graph": pipe.graph.summary(),
+        "graph": graph_summary,
         "modules": {
             "llm_configured": pipe.llm.is_available,
             "encoder_loaded": pipe.encoder is not None,
@@ -118,6 +124,13 @@ def presets() -> dict[str, Any]:
                 "question": "论文《Quantum Banana Folding for Mars Tourism 2099》提出了什么架构？",
                 "noise_ratio": 0.3,
                 "desc": "图外虚构实体陷阱题，展示双阶段拒答门控主动触发 ABSTAIN，防止大模型幻觉编造。",
+            },
+            {
+                "id": "demo_classic_ai",
+                "tag": "经典AI原理问答",
+                "question": "Transformer 的核心架构是什么？",
+                "noise_ratio": 0.3,
+                "desc": "基于在线演示层严格隔离的 28 篇经典 AI 基础论文证据包，展示高噪下的对比重排与 NLI 逐句核验。",
             },
         ],
         "compare_presets": [

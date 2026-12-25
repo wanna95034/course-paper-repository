@@ -40,8 +40,9 @@ async function initApp() {
     const health = await fetch("/api/health").then((r) => r.json());
     const g = health.graph;
     const m = health.modules;
+    const extra = g.demo_evidence_docs ? `+${g.demo_evidence_docs}` : "";
     document.getElementById("health-pill").textContent =
-      `图谱 ${g.num_entities} 实体 / ${g.num_triples} 三元组 / ${g.num_evidence_docs} 证据 | ` +
+      `图谱 ${g.num_entities} 实体 / ${g.num_triples} 三元组 / ${g.num_evidence_docs}${extra} 证据 | ` +
       `LLM:${m.llm_configured ? "在线" : "离线"} · NLI:${m.verifier_loaded ? "就绪" : "轻模式"}`;
   } catch (e) {
     document.getElementById("health-pill").textContent = "后台连接失败";

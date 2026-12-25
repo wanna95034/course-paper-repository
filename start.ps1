@@ -22,5 +22,6 @@ if ($NoNeural) {
     $env:KGQA_LOAD_NEURAL = "0"
 }
 
+Set-Location $Root
 Write-Host "Starting KGQA-Hybrid FastAPI server at http://127.0.0.1:$Port ..." -ForegroundColor Cyan
-& $Py -m uvicorn backend.app:app --host 127.0.0.1 --port $Port
+& $Py -m uvicorn backend.app:app --app-dir $Root --host 127.0.0.1 --port $Port

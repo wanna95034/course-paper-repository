@@ -45,8 +45,14 @@ class PipelineOptions:
 class HybridReasoningPipeline:
     """Orchestrates Planning -> Calibrated Linking -> Multi-Hop Search -> Contrastive Reranking -> NLI Verification."""
 
-    def __init__(self, cfg: dict[str, Any] | None = None, load_neural: bool = True) -> None:
+    def __init__(
+        self,
+        cfg: dict[str, Any] | None = None,
+        load_neural: bool = True,
+        include_demo_corpus: bool = False,
+    ) -> None:
         self.cfg = cfg or load_config()
+        self.include_demo_corpus = bool(include_demo_corpus)
         self.graph = GraphRepository.from_dir(resolve_path(self.cfg["project"]["data_dir"]))
         self.extractor = HeuristicFeatureExtractor(self.graph)
 
@@ -80,6 +86,12 @@ class HybridReasoningPipeline:
         self.reranker = None
         self.verifier = None
         self._doc_list: list[EvidenceDoc] = self.graph.all_evidence_docs()
+        self._base_doc_count: int = len(self._doc_list)
+        self._demo_doc_count: int = 0
+        if self.include_demo_corpus:
+            demo_docs = self._load_demo_corpus()
+            self._doc_list.extend(demo_docs)
+            self._demo_doc_count = len(demo_docs)
         self._doc_id_to_idx: dict[str, int] = {d.doc_id: i for i, d in enumerate(self._doc_list)}
         self._doc_raw_embs: np.ndarray | None = None
         self._doc_cal_embs: np.ndarray | None = None
@@ -168,10 +180,40 @@ class HybridReasoningPipeline:
         except Exception as exc:
             print(f"[Pipeline] Neural module init warning (falling back to lightweight mode): {exc}")
 
+    def _load_demo_corpus(self) -> list[EvidenceDoc]:
+        """Load strictly isolated online demo evidence pack (never used in offline experiments)."""
+        demo_path = resolve_path(self.cfg["project"]["data_dir"]) / "evidence" / "classic_ai_demo.jsonl"
+        if not demo_path.exists():
+            return []
+        docs: list[EvidenceDoc] = []
+        with demo_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                docs.append(
+                    EvidenceDoc(
+                        doc_id=row["doc_id"],
+                        paper_id=row["paper_id"],
+                        paper_title=row["paper_title"],
+                        text=row["text"],
+                        key_entities=tuple(row.get("key_entities", ())),
+                        question_type=row.get("question_type", ""),
+                        is_noise=False,
+                    )
+                )
+        return docs
+
     def _load_or_build_embedding_cache(self, device: str) -> None:
         import torch
 
-        cache_file = resolve_path("outputs/cache/dense_index.npz")
+        base_cache_file = resolve_path("outputs/cache/dense_index.npz")
+        cache_file = (
+            resolve_path("outputs/cache/dense_index_demo.npz")
+            if self.include_demo_corpus and self._demo_doc_count > 0
+            else base_cache_file
+        )
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         doc_texts = [d.text for d in self._doc_list]
         ent_subset = [e for e in self.graph.entities.values() if e.entity_type in ("论文", "研究者", "机构", "概念")]
@@ -185,6 +227,32 @@ class HybridReasoningPipeline:
                 self._entity_raw_embs = data["ent_raw"]
             else:
                 self._doc_raw_embs = None
+
+        # Fast-path: reuse base 3,000 doc + entity embeddings and encode only the isolated demo pack
+        if (
+            self._doc_raw_embs is None
+            and self.include_demo_corpus
+            and self._demo_doc_count > 0
+            and base_cache_file.exists()
+            and self.encoder is not None
+        ):
+            base_data = np.load(base_cache_file)
+            if (
+                base_data["doc_raw"].shape[0] == self._base_doc_count
+                and base_data["ent_raw"].shape[0] == len(ent_subset)
+            ):
+                demo_texts = doc_texts[self._base_doc_count :]
+                demo_unnorm = self.encoder.encode(demo_texts, batch_size=32, is_query=False, normalize=False)
+                demo_raw = demo_unnorm / np.maximum(np.linalg.norm(demo_unnorm, axis=1, keepdims=True), 1e-8)
+                self._doc_raw_embs = np.vstack([base_data["doc_raw"], demo_raw])
+                self._ent_raw_unnorm = base_data["ent_raw_unnorm"]
+                self._entity_raw_embs = base_data["ent_raw"]
+                np.savez_compressed(
+                    cache_file,
+                    doc_raw=self._doc_raw_embs,
+                    ent_raw=self._entity_raw_embs,
+                    ent_raw_unnorm=self._ent_raw_unnorm,
+                )
 
         if self._doc_raw_embs is None and self.encoder is not None:
             doc_unnorm = self.encoder.encode(doc_texts, batch_size=64, is_query=False, normalize=False)
@@ -271,14 +339,16 @@ class HybridReasoningPipeline:
 
         if self.encoder is not None and self._doc_raw_embs is not None:
             q_raw = self.encoder.encode([question], batch_size=1, is_query=True, normalize=False)[0]
+            q_raw_norm = q_raw / max(float(np.linalg.norm(q_raw)), 1e-8)
+            raw_sims = self._doc_raw_embs @ q_raw_norm
             if use_calibration and self._doc_cal_embs is not None and self.calibrator is not None:
                 q_vec = self._calibrate_single_vector(q_raw)
                 sims = self._doc_cal_embs @ q_vec
             else:
-                q_vec = q_raw / max(float(np.linalg.norm(q_raw)), 1e-8)
-                sims = self._doc_raw_embs @ q_vec
+                sims = raw_sims
             order = np.argsort(-sims)
         else:
+            raw_sims = None
             # Lexical token overlap fallback when neural encoder is disabled
             q_tokens = set(question.lower().split())
             sims = np.array(
@@ -312,6 +382,38 @@ class HybridReasoningPipeline:
                             source="kg_linked_paper",
                         )
                     )
+
+        # Online demo only: ensure top raw-BGE matches from the isolated classic AI demo pack
+        # enter the reranker candidate pool (still strictly filtered & gated by the reranker)
+        if (
+            self.include_demo_corpus
+            and self._demo_doc_count > 0
+            and raw_sims is not None
+        ):
+            demo_slice = raw_sims[self._base_doc_count :]
+            demo_order = np.argsort(-demo_slice)[:3]
+            for rel_i in demo_order:
+                raw_sc = float(demo_slice[int(rel_i)])
+                if raw_sc < 0.35:
+                    continue
+                abs_idx = self._base_doc_count + int(rel_i)
+                doc = self._doc_list[abs_idx]
+                if doc.doc_id in seen_ids:
+                    continue
+                seen_ids.add(doc.doc_id)
+                clean_cands.append(
+                    RetrievedEvidence(
+                        doc_id=doc.doc_id,
+                        paper_id=doc.paper_id,
+                        paper_title=doc.paper_title,
+                        text=doc.text,
+                        retrieval_score=raw_sc,
+                        rerank_score=raw_sc,
+                        kept=True,
+                        is_noise=False,
+                        source="classic_ai_demo_pack",
+                    )
+                )
 
         for idx in order[: top_n * 3]:
             if len(clean_cands) >= top_n:

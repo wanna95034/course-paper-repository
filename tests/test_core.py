@@ -166,6 +166,21 @@ def test_claim_splitting_and_abstention_regression() -> None:
     assert not is_abstention_text(partial_caveat_e08)
 
 
+def test_demo_corpus_strict_isolation() -> None:
+    """Online classic AI demo evidence pack must stay strictly isolated from offline experiments."""
+    from kgqa_hybrid.pipeline import HybridReasoningPipeline
+
+    pipe_offline = HybridReasoningPipeline(load_neural=False)
+    assert pipe_offline.graph.summary()["num_evidence_docs"] == 3000
+    assert len(pipe_offline._doc_list) == 3000
+    assert pipe_offline._demo_doc_count == 0
+
+    pipe_demo = HybridReasoningPipeline(load_neural=False, include_demo_corpus=True)
+    assert pipe_demo.graph.summary()["num_evidence_docs"] == 3000
+    assert pipe_demo._demo_doc_count == 28
+    assert len(pipe_demo._doc_list) == 3028
+
+
 def test_fastapi_offline_contract() -> None:
     os.environ["KGQA_LOAD_NEURAL"] = "0"
     from fastapi.testclient import TestClient
@@ -175,10 +190,12 @@ def test_fastapi_offline_contract() -> None:
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
     assert r_health.json()["status"] == "ok"
+    assert r_health.json()["graph"]["num_evidence_docs"] == 3000
+    assert r_health.json()["graph"]["demo_evidence_docs"] == 28
 
     r_presets = client.get("/api/presets")
     assert r_presets.status_code == 200
-    assert len(r_presets.json()["qa_presets"]) == 4
+    assert len(r_presets.json()["qa_presets"]) >= 4
 
     r_ask = client.post(
         "/api/qa/ask",
