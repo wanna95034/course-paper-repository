@@ -1,0 +1,69 @@
+{
+  "protocol": "Independent non-DeepSeek heterogeneous judge (Zero-Shot bge-reranker-base + Zero-Shot Erlangshen-Roberta-110M-NLI + structural KG/abstention rubric) cross-checked against DeepSeek LLM-as-a-Judge across all 80 Dataset-C decisions (40 Hybrid + 40 Vanilla RAG).",
+  "overall_80_decisions": {
+    "n": 80,
+    "both_pass": 51,
+    "deepseek_only_pass": 4,
+    "hetero_only_pass": 0,
+    "both_fail": 25,
+    "observed_agreement": 0.95,
+    "expected_agreement": 0.5516,
+    "cohens_kappa": 0.8885
+  },
+  "evidence_rag_20_llm_judged_decisions": {
+    "n": 20,
+    "both_pass": 13,
+    "deepseek_only_pass": 4,
+    "hetero_only_pass": 0,
+    "both_fail": 3,
+    "observed_agreement": 0.8,
+    "expected_agreement": 0.605,
+    "cohens_kappa": 0.4937
+  },
+  "disagreements": [
+    {
+      "system": "KGQA-Hybrid Full",
+      "id": "e05",
+      "deepseek": 1,
+      "hetero": 0,
+      "detail": {
+        "zs_rerank_ref_sim": 0.9999,
+        "zs_nli_score": 0.3456,
+        "key_hit": 0.5
+      }
+    },
+    {
+      "system": "KGQA-Hybrid Full",
+      "id": "e06",
+      "deepseek": 1,
+      "hetero": 0,
+      "detail": {
+        "zs_rerank_ref_sim": 0.9999,
+        "zs_nli_score": 0.1063,
+        "key_hit": 1.0
+      }
+    },
+    {
+      "system": "KGQA-Hybrid Full",
+      "id": "e09",
+      "deepseek": 1,
+      "hetero": 0,
+      "detail": {
+        "zs_rerank_ref_sim": 0.9994,
+        "zs_nli_score": 0.349,
+        "key_hit": 1.0
+      }
+    },
+    {
+      "system": "Vanilla Dense RAG",
+      "id": "e09",
+      "deepseek": 1,
+      "hetero": 0,
+      "detail": {
+        "zs_rerank_ref_sim": 0.9988,
+        "zs_nli_score": 0.3377,
+        "key_hit": 0.0
+      }
+    }
+  ]
+}

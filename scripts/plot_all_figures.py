@@ -255,14 +255,16 @@ def plot_fig4_hallucination() -> None:
     short_map = {
         "Native LLM": "Native\nLLM",
         "Vanilla Dense RAG": "Vanilla\nDense RAG",
+        "BM25 + Zero-Shot Reranker": "BM25 +\nZS-Rerank",
+        "CRAG (3-State Corrective RAG)": "CRAG\n(3-State)",
         "KG-Search + Direct Gen": "KG-Search\n+ Direct",
-        "KG + Calib + Zero-Shot Reranker": "KG + Zero-Shot\nReranker",
-        "KG + Calib + Reranker (w/o Verifier)": "KG + FT-Reranker\n(w/o Verifier)",
+        "KG + Calib + Zero-Shot Reranker": "KG + ZS\nReranker",
+        "KG + Calib + Reranker (w/o Verifier)": "KG + FT-Rerank\n(w/o Ver)",
         "KGQA-Hybrid Full (+ NLI Verifier)": "KGQA-Hybrid\nFull (+NLI)",
     }
     short = [short_map.get(n, n[:16]) for n in names]
 
-    fig, ax = plt.subplots(figsize=(12.2, 5.0))
+    fig, ax = plt.subplots(figsize=(13.8, 5.1))
     x = np.arange(len(names))
     w = 0.20
     acc = [e3[n]["overall_accuracy"] * 100 for n in names]
@@ -278,13 +280,13 @@ def plot_fig4_hallucination() -> None:
     for bars in (b1, b2, b3, b4):
         for bar in bars:
             h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 1.3, f"{h:.1f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 1.2, f"{h:.1f}", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
 
     ax.set_xticks(x)
-    ax.set_xticklabels(short, fontsize=9.0)
+    ax.set_xticklabels(short, fontsize=8.4)
     ax.set_ylim(0, 118)
     ax.set_ylabel("百分比 (%)")
-    ax.set_title("图 4  实验三：30% 顶部强干扰噪声下六种框架（含零样本/微调重排）综合指标对比", fontsize=12.0, fontweight="bold")
+    ax.set_title("图 4  实验三：30% 顶部强干扰噪声下八种框架（含 BM25 / CRAG / 零样本与微调重排）综合对比", fontsize=11.8, fontweight="bold")
     ax.legend(loc="upper left", ncol=4, fontsize=8.8, frameon=True)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     fig.tight_layout()
@@ -427,13 +429,87 @@ def plot_fig6_freeform() -> None:
         axes[1].set_xlabel("微调轮次 (Epoch)")
         axes[1].set_ylabel("百分比 (%)")
         axes[1].set_ylim(18, 102)
-        axes[1].set_title("(b) 模块⑤ 双头 NLI 校验器在四类细粒度负样本上的收敛", fontsize=10.5, fontweight="bold")
+        axes[1].set_title("(b) 模块⑤ 双头 NLI 校验器在五类细粒度负样本上的收敛", fontsize=10.5, fontweight="bold")
         axes[1].legend(fontsize=8.0, loc="center right", frameon=True)
         axes[1].grid(True, linestyle="--", alpha=0.4)
 
     fig.suptitle("图 6  实验五：端到端自由问答基线对比与双头事实校验器收敛分析", fontsize=12.2, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig6_freeform_and_verifier")
+
+
+def plot_fig7_composite_and_rescue() -> None:
+    """Figure 7: Exp 6 Cross-KG Multi-Doc Composite Benchmark (Dataset-D) & Kamoi Equal-Compute NLI Rescue."""
+    p6 = resolve_path("outputs/exp6_composite.json")
+    p3 = resolve_path("outputs/exp3_4_hallucination.json")
+    if not p6.exists() or not p3.exists():
+        return
+    d6 = json.loads(p6.read_text(encoding="utf-8"))
+    d3 = json.loads(p3.read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.9))
+
+    # (a) Dataset-D 4-framework comparison
+    comp = d6["comparison"]
+    names = list(comp.keys())
+    short_map = {
+        "Native LLM": "Native\nLLM",
+        "Vanilla Dense RAG (30% Noise)": "Vanilla Dense\nRAG (30%噪)",
+        "KG 2-Hop + Direct Gen (w/o Rerank & Verify)": "KG 2-Hop\n(无重排/核验)",
+        "KGQA-Hybrid Full (All 5 Modules)": "KGQA-Hybrid\nFull (五模块)",
+    }
+    x = np.arange(len(names))
+    w = 0.25
+    acc = [comp[n]["overall_accuracy"] * 100 for n in names]
+    ans = [comp[n]["answerable_accuracy"] * 100 for n in names]
+    mdr = [comp[n]["multidoc_recall_at_k"] * 100 for n in names]
+
+    b1 = axes[0].bar(x - w, acc, width=w, color="#1d4ed8", label="综合准确率 (%)")
+    b2 = axes[0].bar(x, ans, width=w, color="#059669", label="可答跨文合成准确率 (%)")
+    b3 = axes[0].bar(x + w, mdr, width=w, color="#f59e0b", label="多文档召回 MultiDocRec@4 (%)")
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            h = bar.get_height()
+            axes[0].text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels([short_map.get(n, n) for n in names], fontsize=8.4)
+    axes[0].set_ylim(0, 118)
+    axes[0].set_ylabel("百分比 (%)")
+    axes[0].set_title("(a) 实验六：Dataset-D 跨图谱两跳+多文档复合评测 (25题)", fontsize=10.3, fontweight="bold")
+    axes[0].legend(fontsize=8.0, loc="upper left", frameon=True)
+    axes[0].grid(axis="y", linestyle="--", alpha=0.4)
+
+    # (b) Kamoi et al. (TACL'24) Equal-Compute Self-Correction vs NLI-Guided Hallucination Rescue
+    hs = d3.get("stress_regime_eval", {}).get("high_hallucination_native_stream", {})
+    if hs:
+        labels = ["Native LLM\n(1x 生成)", "等算力盲目自修正\n(2x LLM 无NLI)", "外部 NLI 引导自修正\n(≤2x LLM + 校验器)"]
+        accs = [hs["native_1x_acc"] * 100, hs["equal_compute_blind_2x_acc"] * 100, hs["nli_guided_correction_acc"] * 100]
+        hals = [hs["native_1x_hal"] * 100, hs["equal_compute_blind_2x_hal"] * 100, hs["nli_guided_correction_hal"] * 100]
+        xx = np.arange(len(labels))
+        ww = 0.34
+        bb1 = axes[1].bar(xx - ww / 2, accs, width=ww, color="#1d4ed8", label="综合准确率 (%)")
+        bb2 = axes[1].bar(xx + ww / 2, hals, width=ww, color="#dc2626", label="幻觉率 (% ↓)")
+        for b in bb1:
+            axes[1].text(b.get_x() + b.get_width() / 2, b.get_height() + 1.6, f"{b.get_height():.1f}%", ha="center", va="bottom", fontsize=8.4, color="#1d4ed8", fontweight="bold")
+        for b in bb2:
+            axes[1].text(b.get_x() + b.get_width() / 2, b.get_height() + 1.6, f"{b.get_height():.1f}%", ha="center", va="bottom", fontsize=8.4, color="#dc2626", fontweight="bold")
+        axes[1].text(
+            0.98, 0.96,
+            f"净救回真实幻觉：{hs['hallucinations_rescued']} 条\n准确率较等算力基线 +{accs[2]-accs[1]:.1f} pp",
+            transform=axes[1].transAxes, ha="right", va="top", fontsize=8.2,
+            bbox=dict(boxstyle="round,pad=0.3", fc="#f0fdf4", ec="#86efac"), color="#065f46",
+        )
+        axes[1].set_xticks(xx)
+        axes[1].set_xticklabels(labels, fontsize=8.6)
+        axes[1].set_ylim(0, 92)
+        axes[1].set_ylabel("百分比 (%)")
+        axes[1].set_title("(b) 高幻觉流等算力盲目自修正 vs 外部 NLI 引导救回 (n=50)", fontsize=10.3, fontweight="bold")
+        axes[1].legend(fontsize=8.2, loc="upper left", frameon=True)
+        axes[1].grid(axis="y", linestyle="--", alpha=0.4)
+
+    fig.suptitle("图 7  实验六：跨图跨文五模块协同复合评测与等算力自修正对照分析", fontsize=12.2, fontweight="bold", y=1.01)
+    fig.tight_layout()
+    save_fig(fig, "fig7_composite_and_rescue")
 
 
 def main() -> None:
@@ -443,7 +519,8 @@ def main() -> None:
     plot_fig4_hallucination()
     plot_fig5_sensitivity()
     plot_fig6_freeform()
-    print("[Plot] Regenerated all 6 publication figures (PNG + SVG) in outputs/figures/")
+    plot_fig7_composite_and_rescue()
+    print("[Plot] Regenerated all 7 publication figures (PNG + SVG) in outputs/figures/")
 
 
 if __name__ == "__main__":

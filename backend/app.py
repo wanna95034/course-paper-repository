@@ -209,5 +209,7 @@ def experiments_summary() -> dict[str, Any]:
         "exp2_calibration": _read_json_if_exists("outputs/exp2_calibration.json"),
         "exp3_4_hallucination": _read_json_if_exists("outputs/exp3_4_hallucination.json"),
         "exp5_freeform": _read_json_if_exists("outputs/exp5_freeform.json"),
+        "exp5_cross_judge": _read_json_if_exists("outputs/exp5_cross_judge.json"),
+        "exp6_composite": _read_json_if_exists("outputs/exp6_composite.json"),
         "training_logs": _read_json_if_exists("outputs/train_reranker_verifier.json"),
     }

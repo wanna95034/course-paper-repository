@@ -11,6 +11,7 @@ Strict Zero-Leakage Protocol:
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
 import re
@@ -20,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -406,6 +408,26 @@ def make_contradiction(pos_claim: str, rng: random.Random) -> str:
     return rng.choice(CONTRADICTION_PREFIXES) + short_tail + "（但实验结果与上述声称完全相反）。"
 
 
+def make_partial_fabrication(pos_claim: str, other: dict, rng: random.Random) -> str:
+    """(v) Partially faithful real answer concatenated with an unsupported plausible clause from a peer paper."""
+    other_ans = (other.get("reference_answer") or "").strip()
+    other_keys = [k for k in other.get("key_entities", []) if k and k.lower() not in pos_claim.lower()]
+    base = pos_claim.rstrip("。；; ")
+    if other_keys:
+        k = rng.choice(other_keys)
+        suffixes = [
+            f"；此外，该研究还将 {k} 集成至主干结构中并在跨领域测试集上取得了最优结果。",
+            f"；同时作者在实验部分报告，结合 {k} 后端到端推理延迟降低了 42%。",
+            f"；论文进一步证明该方法在 {k} 基准上全面超越了同期所有预训练模型。",
+        ]
+        return base + rng.choice(suffixes)
+    if other_ans:
+        clause = re.split(r"[。；]", other_ans)[0][:55].strip()
+        if clause:
+            return f"{base}；此外，{clause}。"
+    return base + "；此外，实验还表明该方法在零样本医学影像诊断任务上达到 95.4% 准确率。"
+
+
 def build_verifier_samples(
     rows: list[dict],
     forbidden_pids: set[str],
@@ -413,11 +435,13 @@ def build_verifier_samples(
 ) -> list[dict]:
     """Build realistic paired (evidence, faithful_claim, hallucinated_claim) tuples with zero leakage.
 
-    Generates 2 diverse subtle negatives per answerable row across 4 realistic hallucination categories:
+    Generates 3 diverse subtle negatives per answerable row across 5 realistic hallucination categories
+    with extra emphasis on fine-grained entity swaps & partial fabrications (matching real LLM hallucinations):
       1) numeric_perturb: numeric/metric perturbation on the real answer
-      2) entity_swap: entity/method/dataset swap from a same-type paper
+      2) entity_swap: entity/method/dataset swap from a same-type paper (double-weighted in train)
       3) contradiction: reversed/contradicted conclusion from the real answer
       4) cross_paper: hard cross-paper mismatch from a keyword-overlapping same-type paper
+      5) partial_fabrication: faithful claim + plausible fabricated clause from a peer paper
     """
     rng = random.Random(seed)
     answerable = [
@@ -428,7 +452,7 @@ def build_verifier_samples(
         extract_keywords(f"{r['paper_title']} {' '.join(r.get('key_entities', []))} {r['reference_answer']}")
         for r in answerable
     ]
-    neg_types = ("numeric_perturb", "entity_swap", "contradiction", "cross_paper")
+    neg_types = ("numeric_perturb", "entity_swap", "contradiction", "cross_paper", "partial_fabrication")
     samples: list[dict] = []
 
     for i, r in enumerate(answerable):
@@ -443,26 +467,35 @@ def build_verifier_samples(
         ]
         if same_type_idxs:
             same_type_idxs.sort(key=lambda j: (len(row_kws[i] & row_kws[j]), rng.random()), reverse=True)
-            other = answerable[rng.choice(same_type_idxs[: min(8, len(same_type_idxs))])]
+            top_peers = same_type_idxs[: min(8, len(same_type_idxs))]
         else:
-            other = answerable[(i + 1) % len(answerable)]
-        assert other["paper_id"] not in forbidden_pids
+            top_peers = [(i + 1) % len(answerable)]
 
-        # Generate 2 balanced negative types per row so all 4 categories are evenly represented
-        for offset in (0, 2):
-            ntype = neg_types[(i + offset) % 4]
+        # 3 negatives per row: always include 1 entity_swap or partial_fabrication + 2 rotating hard categories
+        chosen_types = [
+            "entity_swap" if (i % 2 == 0) else "partial_fabrication",
+            neg_types[(i + 1) % len(neg_types)],
+            neg_types[(i + 3) % len(neg_types)],
+        ]
+        seen_negs: set[str] = set()
+        for ntype in chosen_types:
+            other = answerable[rng.choice(top_peers)]
+            assert other["paper_id"] not in forbidden_pids
             if ntype == "numeric_perturb":
                 neg_claim = make_numeric_perturbation(pos_claim, r.get("question_type", ""), rng)
             elif ntype == "entity_swap":
                 neg_claim = make_entity_swap(pos_claim, r, other, rng)
             elif ntype == "contradiction":
                 neg_claim = make_contradiction(pos_claim, rng)
+            elif ntype == "partial_fabrication":
+                neg_claim = make_partial_fabrication(pos_claim, other, rng)
             else:
                 neg_claim = other["reference_answer"]
 
-            if neg_claim.strip() == pos_claim.strip():
-                neg_claim = other["reference_answer"]
-                ntype = "cross_paper"
+            if neg_claim.strip() == pos_claim.strip() or neg_claim in seen_negs:
+                neg_claim = make_partial_fabrication(pos_claim, other, rng)
+                ntype = "partial_fabrication"
+            seen_negs.add(neg_claim)
 
             samples.append(
                 {
@@ -701,6 +734,7 @@ def train_verifier(cfg: dict, forbidden_test_pids: set[str], device: str) -> dic
 
     best_acc = -1.0
     best_by_type: dict[str, float] = {}
+    best_val_tensors: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[str]] | None = None
     history = []
     save_dir = resolve_path("outputs/checkpoints/verifier")
 
@@ -739,20 +773,28 @@ def train_verifier(cfg: dict, forbidden_test_pids: set[str], device: str) -> dic
         pos_s, neg_s = [], []
         type_ok: Counter = Counter()
         type_tot: Counter = Counter()
+        p_logits_all, n_logits_all, p_sim_all, n_sim_all, nt_all = [], [], [], [], []
         with torch.no_grad():
             for batch in val_loader:
                 ntypes = batch["neg_types"]
                 b = {k: {ik: iv.to(device) for ik, iv in v.items()} for k, v in batch.items() if k != "neg_types"}
                 with torch.amp.autocast("cuda", enabled=(device == "cuda" and use_fp16)):
-                    p_ent = torch.sigmoid(model.predict_entail_logits(b["pos_pair"]["input_ids"], b["pos_pair"]["attention_mask"])).float()
-                    n_ent = torch.sigmoid(model.predict_entail_logits(b["neg_pair"]["input_ids"], b["neg_pair"]["attention_mask"])).float()
+                    p_log = model.predict_entail_logits(b["pos_pair"]["input_ids"], b["pos_pair"]["attention_mask"]).float()
+                    n_log = model.predict_entail_logits(b["neg_pair"]["input_ids"], b["neg_pair"]["attention_mask"]).float()
                     ev_e = model.encode_fact(b["ev"]["input_ids"], b["ev"]["attention_mask"]).float()
                     pc_e = model.encode_fact(b["pos_c"]["input_ids"], b["pos_c"]["attention_mask"]).float()
                     nc_e = model.encode_fact(b["neg_c"]["input_ids"], b["neg_c"]["attention_mask"]).float()
+                p_ent = torch.sigmoid(p_log)
+                n_ent = torch.sigmoid(n_log)
                 p_sim = ((ev_e * pc_e).sum(dim=-1) + 1.0) / 2.0
                 n_sim = ((ev_e * nc_e).sum(dim=-1) + 1.0) / 2.0
                 p_comb = (0.65 * p_ent + 0.35 * p_sim).cpu().tolist()
                 n_comb = (0.65 * n_ent + 0.35 * n_sim).cpu().tolist()
+                p_logits_all.extend(p_log.cpu().tolist())
+                n_logits_all.extend(n_log.cpu().tolist())
+                p_sim_all.extend(p_sim.cpu().tolist())
+                n_sim_all.extend(n_sim.cpu().tolist())
+                nt_all.extend(ntypes)
                 pos_s.extend(p_comb)
                 neg_s.extend(n_comb)
                 for ps, ns, nt in zip(p_comb, n_comb, ntypes):
@@ -789,13 +831,98 @@ def train_verifier(cfg: dict, forbidden_test_pids: set[str], device: str) -> dic
         if val_acc >= best_acc:
             best_acc = val_acc
             best_by_type = by_type
+            best_val_tensors = (
+                np.asarray(p_logits_all, dtype=np.float64),
+                np.asarray(n_logits_all, dtype=np.float64),
+                np.asarray(p_sim_all, dtype=np.float64),
+                np.asarray(n_sim_all, dtype=np.float64),
+                list(nt_all),
+            )
             model.save_checkpoint(save_dir, tokenizer)
+
+    # Post-hoc Temperature Scaling + Validation F1/FPR-Constrained Threshold Calibration (zero test leakage)
+    cal_info: dict[str, float] = {"logit_temperature": 1.0, "calibrated_threshold": 0.50}
+    if best_val_tensors is not None:
+        pl, nl, ps_arr, ns_arr, nt_best = best_val_tensors
+        all_logits = torch.tensor(np.concatenate([pl, nl]), dtype=torch.float32)
+        all_labels = torch.tensor(np.concatenate([np.ones_like(pl), np.zeros_like(nl)]), dtype=torch.float32)
+
+        def _ece(probs: np.ndarray, labels: np.ndarray, n_bins: int = 10) -> float:
+            bins = np.linspace(0.0, 1.0, n_bins + 1)
+            ece = 0.0
+            for b0, b1 in zip(bins[:-1], bins[1:]):
+                mask = (probs >= b0) & (probs < b1 if b1 < 1.0 else probs <= b1)
+                if mask.any():
+                    ece += float(mask.mean()) * abs(float(probs[mask].mean()) - float(labels[mask].mean()))
+            return float(ece)
+
+        pre_probs = torch.sigmoid(all_logits).numpy()
+        pre_nll = float(F.binary_cross_entropy_with_logits(all_logits, all_labels).item())
+        pre_ece = _ece(pre_probs, all_labels.numpy())
+
+        # Optimize scalar temperature T > 0 on validation set to minimize NLL
+        best_t = 1.0
+        best_nll = pre_nll
+        for t_cand in np.linspace(0.5, 4.0, 71):
+            nll = float(F.binary_cross_entropy_with_logits(all_logits / float(t_cand), all_labels).item())
+            if nll < best_nll:
+                best_nll = nll
+                best_t = float(t_cand)
+
+        post_probs = torch.sigmoid(all_logits / best_t).numpy()
+        post_ece = _ece(post_probs, all_labels.numpy())
+
+        # Search calibrated decision threshold tau on validation combined scores (FPR <= 0.10 to prevent over-abstention)
+        p_comb_cal = 0.65 * (1.0 / (1.0 + np.exp(-pl / best_t))) + 0.35 * ps_arr
+        n_comb_cal = 0.65 * (1.0 / (1.0 + np.exp(-nl / best_t))) + 0.35 * ns_arr
+        best_tau = 0.48
+        best_f1_cal = -1.0
+        best_acc_cal = 0.0
+        best_fpr_cal = 1.0
+        for tau in np.linspace(0.30, 0.65, 71):
+            tp_c = int((n_comb_cal < tau).sum())
+            fn_c = int((n_comb_cal >= tau).sum())
+            fp_c = int((p_comb_cal < tau).sum())
+            tn_c = int((p_comb_cal >= tau).sum())
+            fpr_c = fp_c / max(1, fp_c + tn_c)
+            if fpr_c > 0.10:
+                continue
+            prec_c = tp_c / max(1, tp_c + fp_c)
+            rec_c = tp_c / max(1, tp_c + fn_c)
+            f1_c = (2 * prec_c * rec_c / (prec_c + rec_c)) if (prec_c + rec_c) > 0 else 0.0
+            if f1_c > best_f1_cal:
+                best_f1_cal = f1_c
+                best_tau = float(tau)
+                best_acc_cal = (tp_c + tn_c) / max(1, tp_c + tn_c + fp_c + fn_c)
+                best_fpr_cal = fpr_c
+
+        # Re-save heads.pt of best checkpoint with calibrated temperature & threshold
+        best_model, best_tok, _ = FactualityContrastiveVerifier.load_checkpoint(save_dir, device="cpu")
+        best_model.save_checkpoint(
+            save_dir,
+            best_tok,
+            logit_temperature=best_t,
+            calibrated_threshold=best_tau,
+        )
+        cal_info = {
+            "logit_temperature": round(best_t, 4),
+            "calibrated_threshold": round(best_tau, 4),
+            "pre_temp_nll": round(pre_nll, 4),
+            "post_temp_nll": round(best_nll, 4),
+            "pre_temp_ece": round(pre_ece, 4),
+            "post_temp_ece": round(post_ece, 4),
+            "calibrated_val_acc": round(best_acc_cal, 4),
+            "calibrated_val_f1": round(best_f1_cal, 4),
+            "calibrated_val_fpr": round(best_fpr_cal, 4),
+        }
+        print(f"  [Verifier Post-Hoc Calibration] {cal_info}", flush=True)
 
     del model
     torch.cuda.empty_cache()
     return {
         "best_val_acc": round(best_acc, 4),
         "best_val_neg_acc_by_type": best_by_type,
+        "post_hoc_calibration": cal_info,
         "train_samples": len(train_samples),
         "val_samples": len(val_samples),
         "neg_type_distribution": neg_dist,
@@ -810,6 +937,10 @@ def train_verifier(cfg: dict, forbidden_test_pids: set[str], device: str) -> dic
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verifier-only", action="store_true", help="Only train & calibrate Module 5 verifier (keep existing reranker).")
+    args = parser.parse_args()
+
     cfg = load_config()
     seed = int(cfg["project"]["seed"])
     torch.manual_seed(seed)
@@ -831,10 +962,16 @@ def main() -> None:
     assert not ({d["paper_id"] for d in val_corpus} & forbidden_test_pids)
     assert not ({d["paper_id"] for d in train_corpus} & {d["paper_id"] for d in val_corpus})
 
-    reranker_stats = train_reranker(cfg, train_corpus, val_corpus, forbidden_test_pids, device=device)
+    out_path = resolve_path("outputs/train_reranker_verifier.json")
+    if args.verifier_only and out_path.exists():
+        prev = json.loads(out_path.read_text(encoding="utf-8"))
+        reranker_stats = prev.get("reranker", {})
+        print("[Train] --verifier-only: keeping existing zero-leakage reranker checkpoint.", flush=True)
+    else:
+        reranker_stats = train_reranker(cfg, train_corpus, val_corpus, forbidden_test_pids, device=device)
+
     verifier_stats = train_verifier(cfg, forbidden_test_pids, device=device)
 
-    out_path = resolve_path("outputs/train_reranker_verifier.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
         json.dumps(

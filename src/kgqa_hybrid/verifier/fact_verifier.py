@@ -215,7 +215,13 @@ class FactualityContrastiveVerifier(nn.Module):
         total = 1.5 * loss_bce + self.contrastive_weight * (loss_con + 0.5 * loss_margin)
         return {"total": total, "bce": loss_bce, "contrastive": loss_con, "margin": loss_margin}
 
-    def save_checkpoint(self, save_dir: str | Path, tokenizer) -> None:
+    def save_checkpoint(
+        self,
+        save_dir: str | Path,
+        tokenizer,
+        logit_temperature: float = 1.0,
+        calibrated_threshold: float | None = None,
+    ) -> None:
         d = Path(save_dir)
         d.mkdir(parents=True, exist_ok=True)
         self.backbone.save_pretrained(d / "backbone")
@@ -229,13 +235,17 @@ class FactualityContrastiveVerifier(nn.Module):
                     "proj_dim": self.proj_dim,
                     "temperature": self.temperature,
                     "contrastive_weight": self.contrastive_weight,
+                    "logit_temperature": float(logit_temperature),
+                    "calibrated_threshold": None if calibrated_threshold is None else float(calibrated_threshold),
                 },
             },
             d / "heads.pt",
         )
 
     @classmethod
-    def load_checkpoint(cls, save_dir: str | Path, device: str | None = None) -> tuple["FactualityContrastiveVerifier", Any]:
+    def load_checkpoint(
+        cls, save_dir: str | Path, device: str | None = None
+    ) -> tuple["FactualityContrastiveVerifier", Any, dict[str, Any]]:
         d = Path(save_dir)
         dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
         ckpt = torch.load(d / "heads.pt", map_location="cpu", weights_only=False)
@@ -251,7 +261,7 @@ class FactualityContrastiveVerifier(nn.Module):
         model.to(dev)
         model.eval()
         tokenizer = AutoTokenizer.from_pretrained(str(d / "backbone"))
-        return model, tokenizer
+        return model, tokenizer, meta
 
 
 class FactualityVerifierService:
@@ -269,11 +279,17 @@ class FactualityVerifierService:
         self.max_length = int(max_length)
         self.entail_weight = float(entail_weight)
         self.verify_threshold = float(verify_threshold)
+        self.logit_temperature: float = 1.0
+        self.calibrated_threshold: float | None = None
 
         p = Path(checkpoint_or_model)
         if p.exists() and (p / "heads.pt").exists():
-            self.model, self.tokenizer = FactualityContrastiveVerifier.load_checkpoint(p, device=self.device)
+            self.model, self.tokenizer, meta = FactualityContrastiveVerifier.load_checkpoint(p, device=self.device)
             self.trained_dual_head = True
+            self.logit_temperature = float(meta.get("logit_temperature", 1.0))
+            if meta.get("calibrated_threshold") is not None:
+                self.calibrated_threshold = float(meta["calibrated_threshold"])
+                self.verify_threshold = self.calibrated_threshold
         else:
             # Graceful fallback to pretrained Erlangshen NLI sequence classifier if dual-head ckpt not trained yet
             from transformers import AutoModelForSequenceClassification
@@ -296,7 +312,8 @@ class FactualityVerifierService:
             ev_enc = self.tokenizer(evidence, truncation=True, max_length=self.max_length, return_tensors="pt").to(self.device)
             cl_enc = self.tokenizer(claim, truncation=True, max_length=128, return_tensors="pt").to(self.device)
             with torch.amp.autocast("cuda", enabled=(self.device == "cuda")):
-                entail_prob = float(torch.sigmoid(self.model.predict_entail_logits(pair_enc["input_ids"], pair_enc["attention_mask"])).item())
+                raw_logit = self.model.predict_entail_logits(pair_enc["input_ids"], pair_enc["attention_mask"])
+                entail_prob = float(torch.sigmoid(raw_logit / max(self.logit_temperature, 1e-4)).item())
                 ev_emb = self.model.encode_fact(ev_enc["input_ids"], ev_enc["attention_mask"])
                 cl_emb = self.model.encode_fact(cl_enc["input_ids"], cl_enc["attention_mask"])
                 cos_sim = float((ev_emb * cl_emb).sum(dim=-1).item())
@@ -379,7 +396,9 @@ class FactualityVerifierService:
 
         scored_non_exempt = [c.combined_score for c in checked if not c.exempt]
         overall = sum(scored_non_exempt) / len(scored_non_exempt) if scored_non_exempt else 1.0
-        has_hal = len(unsupported_claims) > 0
+        min_claim = min(scored_non_exempt) if scored_non_exempt else 1.0
+        strict_floor = max(0.28, tau - 0.12)
+        has_hal = bool(unsupported_claims) and ((overall < tau) or (min_claim < strict_floor))
         hint = (
             f"检测到 {len(unsupported_claims)} 处陈述与图谱路径或论文证据不一致：{'; '.join(unsupported_claims[:2])}。请仅保留有明确证据支撑的事实并删除编造内容。"
             if has_hal

@@ -53,20 +53,33 @@
     "checkpoint": "D:\\deepseekWorkspace\\aiLastExam\\course-paper-repository\\outputs\\checkpoints\\reranker"
   },
   "verifier": {
-    "best_val_acc": 0.8792,
+    "best_val_acc": 0.9083,
     "best_val_neg_acc_by_type": {
-      "contradiction": 0.9333,
-      "cross_paper": 0.9333,
-      "entity_swap": 0.6667,
-      "numeric_perturb": 0.9333
+      "contradiction": 0.8542,
+      "cross_paper": 0.9375,
+      "entity_swap": 0.8077,
+      "numeric_perturb": 0.9375,
+      "partial_fabrication": 1.0
     },
-    "train_samples": 1200,
-    "val_samples": 240,
+    "post_hoc_calibration": {
+      "logit_temperature": 1.15,
+      "calibrated_threshold": 0.445,
+      "pre_temp_nll": 0.2621,
+      "post_temp_nll": 0.2592,
+      "pre_temp_ece": 0.0685,
+      "post_temp_ece": 0.0668,
+      "calibrated_val_acc": 0.9125,
+      "calibrated_val_f1": 0.9121,
+      "calibrated_val_fpr": 0.0833
+    },
+    "train_samples": 1800,
+    "val_samples": 360,
     "neg_type_distribution": {
-      "numeric_perturb": 300,
-      "contradiction": 300,
-      "entity_swap": 300,
-      "cross_paper": 300
+      "entity_swap": 523,
+      "cross_paper": 240,
+      "partial_fabrication": 557,
+      "contradiction": 240,
+      "numeric_perturb": 240
     },
     "leakage_audit": {
       "train_test_overlap": 0,
@@ -76,44 +89,47 @@
     "history": [
       {
         "epoch": 1,
-        "train_loss": 1.2003,
-        "val_acc": 0.7875,
-        "val_hal_f1": 0.7583,
-        "val_pos_mean": 0.7558,
-        "val_neg_mean": 0.4141,
+        "train_loss": 1.0616,
+        "val_acc": 0.8264,
+        "val_hal_f1": 0.7961,
+        "val_pos_mean": 0.8158,
+        "val_neg_mean": 0.408,
         "val_neg_acc_by_type": {
-          "contradiction": 0.85,
-          "cross_paper": 0.65,
-          "entity_swap": 0.4333,
-          "numeric_perturb": 0.7333
+          "contradiction": 0.7917,
+          "cross_paper": 0.6042,
+          "entity_swap": 0.2788,
+          "numeric_perturb": 0.75,
+          "partial_fabrication": 1.0
         }
       },
       {
         "epoch": 2,
-        "train_loss": 0.7926,
-        "val_acc": 0.8708,
-        "val_hal_f1": 0.8658,
-        "val_pos_mean": 0.7777,
-        "val_neg_mean": 0.3429,
+        "train_loss": 0.6602,
+        "val_acc": 0.9083,
+        "val_hal_f1": 0.9052,
+        "val_pos_mean": 0.8347,
+        "val_neg_mean": 0.2923,
         "val_neg_acc_by_type": {
-          "contradiction": 0.9333,
-          "cross_paper": 0.9,
-          "entity_swap": 0.6167,
-          "numeric_perturb": 0.8833
+          "contradiction": 0.8333,
+          "cross_paper": 0.875,
+          "entity_swap": 0.7692,
+          "numeric_perturb": 0.8542,
+          "partial_fabrication": 1.0
         }
       },
       {
         "epoch": 3,
-        "train_loss": 0.5684,
-        "val_acc": 0.8792,
-        "val_hal_f1": 0.8776,
-        "val_pos_mean": 0.7922,
-        "val_neg_mean": 0.3074,
+        "train_loss": 0.4228,
+        "val_acc": 0.9083,
+        "val_hal_f1": 0.9083,
+        "val_pos_mean": 0.8105,
+        "val_neg_mean": 0.2519,
         "val_neg_acc_by_type": {
-          "contradiction": 0.9333,
-          "cross_paper": 0.9333,
-          "entity_swap": 0.6667,
-          "numeric_perturb": 0.9333
+          "contradiction": 0.8542,
+          "cross_paper": 0.9375,
+          "entity_swap": 0.8077,
+          "numeric_perturb": 0.9375,
+          "partial_fabrication": 1.0
         }
       }
     ],

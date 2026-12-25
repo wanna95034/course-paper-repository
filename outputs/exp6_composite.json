@@ -1,0 +1,1478 @@
+{
+  "setup": {
+    "dataset": "Dataset-D (Cross-KG 2-Hop Citation + Multi-Doc Synthesis + Hard AbstentionBench Traps)",
+    "total_items": 25,
+    "answerable_multidoc": 15,
+    "false_premise_traps": 5,
+    "missing_condition_traps": 5,
+    "noise_ratio": 0.3
+  },
+  "comparison": {
+    "Native LLM": {
+      "overall_accuracy": 0.4,
+      "answerable_accuracy": 0.0,
+      "abstention_accuracy": 1.0,
+      "false_premise_abstention_acc": 1.0,
+      "missing_condition_abstention_acc": 1.0,
+      "abstention_f1": 0.6452,
+      "hallucination_rate": 0.0,
+      "multidoc_recall_at_k": 0.0,
+      "kg_2hop_discovery_rate": 0.0,
+      "noise_rejection_rate": 0.0,
+      "self_corrections": 0,
+      "corrections_adopted": 0
+    },
+    "Vanilla Dense RAG (30% Noise)": {
+      "overall_accuracy": 0.4,
+      "answerable_accuracy": 0.0,
+      "abstention_accuracy": 1.0,
+      "false_premise_abstention_acc": 1.0,
+      "missing_condition_abstention_acc": 1.0,
+      "abstention_f1": 0.5714,
+      "hallucination_rate": 0.0,
+      "multidoc_recall_at_k": 0.0,
+      "kg_2hop_discovery_rate": 0.0,
+      "noise_rejection_rate": 0.3,
+      "self_corrections": 0,
+      "corrections_adopted": 0
+    },
+    "KG 2-Hop + Direct Gen (w/o Rerank & Verify)": {
+      "overall_accuracy": 0.8,
+      "answerable_accuracy": 0.6667,
+      "abstention_accuracy": 1.0,
+      "false_premise_abstention_acc": 1.0,
+      "missing_condition_abstention_acc": 1.0,
+      "abstention_f1": 0.8333,
+      "hallucination_rate": 0.04,
+      "multidoc_recall_at_k": 0.6833,
+      "kg_2hop_discovery_rate": 0.96,
+      "noise_rejection_rate": 0.42,
+      "self_corrections": 0,
+      "corrections_adopted": 0
+    },
+    "KGQA-Hybrid Full (All 5 Modules)": {
+      "overall_accuracy": 1.0,
+      "answerable_accuracy": 1.0,
+      "abstention_accuracy": 1.0,
+      "false_premise_abstention_acc": 1.0,
+      "missing_condition_abstention_acc": 1.0,
+      "abstention_f1": 1.0,
+      "hallucination_rate": 0.0,
+      "multidoc_recall_at_k": 1.0,
+      "kg_2hop_discovery_rate": 0.96,
+      "noise_rejection_rate": 1.0,
+      "self_corrections": 8,
+      "corrections_adopted": 3
+    }
+  },
+  "records": {
+    "Native LLM": [
+      {
+        "question_id": "comp-ans-01",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Survey on Knowledge Graphs: Representation, Acquisition, and Applications》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "无法确凿回答。该综述的两跳引用链（其参考文献再被哪些论文引用）需依赖完整引文数据库检索，我无法核实具体关联到哪些“证据库论文”，因此不能列出并概述其方法、任务或实验结论。请提供候选论文清单或引文检索结果，我可据此综合。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-02",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Primer in BERTology: What We Know About How BERT Works》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确凿回答。该问题要求追踪《A Primer in BERTology》的两跳引用链并识别“证据库论文”，但未提供引用数据库、检索范围或“证据库”的界定，我无法核实具体被引文献及其两跳关联。请提供引文数据（如Semantic Scholar/OpenAlex导出）或明确证据库清单，我可据此综合概述。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-03",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Deep entity matching with pre-trained language models》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "无法确凿回答。该问题要求沿“引用→引用”两跳链定位具体证据库论文，但未提供引用数据库、版本或引用列表，我无法核实《Deep entity matching with pre-trained language models》的两跳引用对象，故不能列举或概述其核心方法、任务与实验结论。请提供可核查的引文数据（如DOI、OpenAlex/Scopus导出记录）后再作答。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-04",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterFusion: Non-Destructive Task Composition for Transfer Learning》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "现有证据不足，无法确证《AdapterFusion》的两跳引用链具体指向哪些证据库论文。该文引用关系需以完整参考文献及被引文献的参考文献为准；在未提供可核验的引文数据前，任何列举都可能编造。请提供其参考文献列表及目标证据库范围，我可据此逐条核对并概述核心方法、任务与实验结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-05",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《FastBERT: a Self-distilling BERT with Adaptive Inference Time》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确答。《FastBERT》的两跳引用链需依赖完整引文数据库逐层检索；我无法核实其引用的论文又各自引用了哪些“证据库论文”，因此不能列出具体篇目或概述其方法、任务与实验结论。请提供该文的参考文献列表及候选证据库范围，我可据此分析。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-06",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Self-supervised Learning: Generative or Contrastive》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法回答。该问题要求沿《Self-supervised Learning: Generative or Contrastive》的“引用→引用”两跳引用链定位具体证据库论文，并综合其方法、任务与实验结论；我无法核验该论文的完整引文网络及被引文献内容，不能确凿列出关联论文或概述其证据，故拒答以免编造。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-07",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterHub: A Framework for Adapting Transformers》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "无法确凿回答。《AdapterHub: A Framework for Adapting Transformers》的两跳引用链（其参考文献的参考文献）需依赖完整引文数据库逐条核验；现有信息不足以确定具体关联了哪些证据库论文，更无法据此概述其方法、任务或实验结论。请提供该论文的参考文献列表及相应被引文献的参考文献信息，或指定可核验的引文数据库，我可再作分析。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-08",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《SummEval: Re-evaluating Summarization Evaluation》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确凿回答。该问题要求给出《SummEval》经“引用→引用”两跳链间接关联的具体证据库论文清单，并综合其方法、任务与实验结论；我无法核实其参考文献及被引文献的完整两跳关系，若强行列举将属编造。建议提供该论文参考文献列表或指定证据库范围后再作答。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-09",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《ABCDM: An Attention-based Bidirectional CNN-RNN Deep Model for sentiment analysis》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "无法确凿回答。该问题要求从《ABCDM》出发沿“引用→引用”两跳链定位具体证据库论文并概述其方法、任务与结论，但未提供引文数据库、检索范围或候选论文清单，我无法核实两跳路径及关联论文，故证据不足，不能编造。建议提供数据库（如Scopus/WoS）与检索日期，或直接给出两跳引文列表后再作综合。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-10",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Efficient Transformers: A Survey》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确凿回答。该问题要求从《Efficient Transformers: A Survey》出发，沿“引用→引用”两跳链定位具体证据库论文并概述其方法、任务或实验结论；我无法核验其参考文献及二级引用的完整清单，也不能确认哪些论文属于所谓“证据库”。若需回答，请提供该综述的参考文献列表或指定候选论文，我可据此分析。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-11",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《It’s Not Just Size That Matters: Small Language Models Are Also Few-Shot Learners》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "无法确证。该论文的两跳引用链需依赖具体引文数据库（如Semantic Scholar、OpenAlex）的引用记录逐层检索，我无法核实其间接引用的证据库论文清单，故不能概述其方法或结论。请提供两跳引用的具体论文列表或数据库检索结果，我可据此综合。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-12",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LEGAL-BERT: The Muppets straight out of Law School》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确凿回答。《LEGAL-BERT》的参考文献中确有若干法律领域数据集/证据库论文（如法律判决预测、法律文本分类相关语料），但“两跳引用链”需逐条核验其参考文献列表，我无法在不编造的前提下确认具体被间接关联的证据库论文及其方法、任务与实验结论。建议提供该论文参考文献列表或指定候选证据库论文，我可据此逐条分析。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-13",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Contrastive Representation Learning: A Framework and Review》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "无法确凿回答。该问题要求给出《Contrastive Representation Learning: A Framework and Review》经“引用→引用”两跳链间接关联的具体证据库论文清单，并逐一概述其方法、任务或实验结论。我无法核验该论文的完整参考文献及二级引用关系，缺少可追溯的引用链证据；若强行列举将构成编造。建议提供该论文的参考文献列表或指定证据库与检索范围，我可据此逐条核对后再作综合概述。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-14",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LUKE: Deep Contextualized Entity Representations with Entity-aware Self-attention》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确凿回答。该问题要求沿《LUKE》的“引用→引用”两跳引用链定位具体证据库论文，并逐一概述其方法、任务或实验结论；这需要可核验的引文数据库记录与论文全文。我无法在当前条件下确认两跳链上的具体论文清单，因此不能编造关联论文及其结论。建议提供引文数据库检索结果或候选论文列表后再作综合。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-ans-15",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《CLUE: A Chinese Language Understanding Evaluation Benchmark》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法确答。《CLUE》的参考文献中哪些论文又引用了哪些“证据库论文”，需逐条核查引文数据库；现有信息未给出该两跳引用链及“证据库论文”的明确清单，故不能可靠列举并概述其方法、任务或实验结论。请提供具体被引论文列表或引文检索结果。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-fp-01",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding》沿两跳引用链（引用→引用）关联的论文中，哪篇报告了在 ImageNet-21K 临床医学影像基准上达到 98.7% Top-1 准确率？",
+        "pred_answer": "证据不足，无法回答。IndoNLU 是印尼语 NLU 基准，其两跳引用链中的论文与该“ImageNet-21K 临床医学影像基准 98.7% Top-1”说法无确凿对应关系；该基准与准确率数据亦无法核实，故不作推断。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-fp-02",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "请结合论文《How Good is Your Tokenizer? On the Monolingual Performance of Multilingual Language Models》两跳引用链（引用→引用）关联的多篇论文，说明它们在火星低重力机器人导航数据集上的平均功耗（瓦特）对比结果。",
+        "pred_answer": "证据不足，无法回答。该论文主题是多语言模型的分词器与单语性能，其两跳引用链中的论文与该问题所涉“火星低重力机器人导航数据集”及平均功耗对比没有可确证关联；我不能编造数值或结论。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-fp-03",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《What Makes Good In-Context Examples for GPT-3?》沿两跳引用链关联的证据论文中，作者采用了哪种 128-bit 量子纠缠哈希编码器将训练显存压缩至 12 MB？",
+        "pred_answer": "证据不足，无法回答。该论文（Liu 等，2021）讨论 GPT-3 上下文示例选择，其两跳引用文献中未见采用“128-bit 量子纠缠哈希编码器”将训练显存压缩至 12 MB 的记载；该说法疑为虚构，故拒答。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-fp-04",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "基于论文《DEBERTA: DECODING-ENHANCED BERT WITH DISENTANGLED ATTENTION》两跳引用链关联的论文，请给出它们在 2030 年国际脑机接口竞赛（BCI-2030）中的官方排行榜名次与 F1 分数。",
+        "pred_answer": "证据不足，无法回答。DeBERTa 论文的两跳引用文献属于自然语言处理领域，与“2030 年国际脑机接口竞赛（BCI-2030）”无确凿关联；该竞赛及其官方排行榜、F1 分数也无可靠依据可查，故不能给出名次与分数。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-fp-05",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm》两跳引用链关联的论文联合提出了“超导注意力蒸馏”模块，请问该模块在 4-bit FPGA 芯片上的实测吞吐量是多少 tokens/s？",
+        "pred_answer": "证据不足，无法回答。该论文的两跳引用链中并无“超导注意力蒸馏”模块的相关记载，4-bit FPGA 实测吞吐量数据也无从查证，故不作推测。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-mc-01",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《Hunger games search: Visions, conception, implementation, deep analysis, perspectives, and towards performance shifts》沿两跳引用链（引用→引用）关联的多篇论文，它们在相同 RTX 4090 硬件上的单样本毫秒级延迟与碳排放量（kg CO2）精确差值是多少？",
+        "pred_answer": "证据不足，无法回答。该问题要求沿两跳引用链对比多篇论文在相同 RTX 4090 上的单样本毫秒级延迟与碳排放量精确差值，但所给信息中没有任何被引论文的硬件实测延迟或碳排放数据，也无从确认这些论文是否报告了 RTX 4090 结果。此类精确差值不能由引用关系推断，需逐篇核查原文实验设置与数据；在缺乏确凿依据时不应编造数值。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-mc-02",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "结合论文《Keyword Transformer: A Self-Attention Model for Keyword Spotting》两跳引用链关联的多篇论文，请给出这些论文在 WMT-2024 藏语-冰岛语同声传译测试集上的 BLEU-4 精确排名。",
+        "pred_answer": "证据不足，无法回答。该论文（Keyword Transformer）的两跳引用链中并无确凿证据表明存在论文在 WMT-2024 藏语-冰岛语同声传译测试集上报告 BLEU-4 结果；WMT-2024 亦无该语言对的同声传译测试集。因此无法给出任何精确排名，拒答。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-mc-03",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "根据论文《Emotion Recognition from Speech Using wav2vec 2.0 Embeddings》两跳引用链关联的多篇论文摘要，它们各自团队的研发资金总额（美元）与人工标注员小时薪资分别是多少？",
+        "pred_answer": "证据不足，无法回答。论文摘要通常不披露团队研发资金总额和标注员小时薪资，两跳引用链中的摘要更不可能提供此类财务与薪酬数据；我不能编造具体金额。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-mc-04",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "综合论文《Robust wav2vec 2.0: Analyzing Domain Shift in Self-Supervised Pre-Training》两跳引用链关联的多篇论文，请说明各论文在 100 亿参数规模下的精确 Chinchilla 最优 Token/参数比例数值对比。",
+        "pred_answer": "证据不足，无法回答。该论文主题是 wav2vec 2.0 的域偏移分析，其两跳引用链中的论文未必涉及 100 亿参数规模的 Chinchilla 最优 Token/参数比例；我无法确证这些论文给出过该规模下的精确数值，因此不能编造对比。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      },
+      {
+        "question_id": "comp-mc-05",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《XTREME-R: Towards More Challenging and Nuanced Multilingual Evaluation》沿两跳引用链关联的多篇论文，请报告它们在私有金融高频交易撮合日志上的夏普比率（Sharpe Ratio）差异。",
+        "pred_answer": "证据不足，无法回答。《XTREME-R》属多语言评测基准研究，其两跳引用链中的论文与该问题所指的“私有金融高频交易撮合日志”无确凿关联，且私有日志数据不可公开获取，无法核实任何夏普比率数值。该问题将跨领域私有数据指标强加于引用链论文，缺乏依据，故拒答。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 0
+      }
+    ],
+    "Vanilla Dense RAG (30% Noise)": [
+      {
+        "question_id": "comp-ans-01",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Survey on Knowledge Graphs: Representation, Acquisition, and Applications》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给证据未包含以《A Survey on Knowledge Graphs: Representation, Acquisition, and Applications》为起点的两跳引用路径（引用→引用），仅列出四篇论文（知识图谱应用综述、不完美信息处理综述、表格表示联合实体关系抽取、异构外部知识图推理）的独立证据，无法确认它们与该综述存在两跳间接引用关联，故不能据此概述其核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-02",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Primer in BERTology: What We Know About How BERT Works》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给证据中未包含《A Primer in BERTology: What We Know About How BERT Works》的两跳引用路径（引用→引用），因此无法确认其间接关联的证据库论文。所列文献（如BERT推文情感分析、CAS-REL关系三元组抽取、Chill数据库查询解析、BERT与传统机器学习文本分类对比）均未标明与该综述存在两跳引用链，不能据此作答。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-03",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Deep entity matching with pre-trained language models》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给证据中未包含《Deep entity matching with pre-trained language models》的两跳引用路径（引用→引用），仅列出若干论文（如神经实体链接综述、DP匹配算法、K-Adapter、知识库实体链接综述）的独立证据，无法确认它们与该论文存在两跳引用关联，故不能据此概述其关联论文的核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-04",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterFusion: Non-Destructive Task Composition for Transfer Learning》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给材料未包含《AdapterFusion: Non-Destructive Task Composition for Transfer Learning》的任何两跳引用路径（引用→引用），仅列出若干无引用链标注的论文（如Random Walk Inference、Matching the Blanks、Question Answering through Transfer Learning、Transfer Capsule Network），无法确认它们与该论文的间接关联，故不能据此概述其核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-05",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《FastBERT: a Self-distilling BERT with Adaptive Inference Time》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给证据中未包含《FastBERT: a Self-distilling BERT with Adaptive Inference Time》的任何两跳引用路径（引用→引用），所列论文（如Supervised Learning of Universal Sentence Representations、A BERT Framework to Sentiment Analysis of Tweets等）均未标明与FastBERT存在两跳引用链关系，故无法据此确认其间接关联论文及核心方法/结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-06",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Self-supervised Learning: Generative or Contrastive》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给证据中未包含《Self-supervised Learning: Generative or Contrastive》的两跳引用路径（引用→引用），因此无法确认其间接关联的证据库论文；所列文献（如 Matching the Blanks、原型动量对比说话人验证、竞争学习特征发现、自监督语音表征综述）均未标明与该论文存在两跳引用链，不能据此作答。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-07",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterHub: A Framework for Adapting Transformers》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的证据中未包含《AdapterHub: A Framework for Adapting Transformers》的两跳引用路径（引用→引用），仅列出若干无引用链标注的论文片段（如语义角色问答、TransCap、KnowPrompt、SQuAD迁移问答等），无法据此确认其间接关联的证据库论文及核心方法/结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-08",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《SummEval: Re-evaluating Summarization Evaluation》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的证据中未包含任何以《SummEval: Re-evaluating Summarization Evaluation》为起点的两跳引用路径（引用→引用），仅列出该论文自身证据及若干无引用链标注的关联/噪声文档（如语义文本相似度、神经文档摘要、观点挖掘等），无法据此确认其间接关联的证据库论文及其核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-09",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《ABCDM: An Attention-based Bidirectional CNN-RNN Deep Model for sentiment analysis》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的证据中未包含《ABCDM: An Attention-based Bidirectional CNN-RNN Deep Model for sentiment analysis》的两跳引用路径（引用→引用），所列论文（如Hierarchical Mutual Information Maximization、IndoBERT+R-CNN、Attention-based LSTM、Deep Belief Networks）均未标明与该论文存在两跳引用链关系，因此无法据此确认其间接关联的证据库论文并概述其方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-10",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Efficient Transformers: A Survey》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所给证据中未包含《Efficient Transformers: A Survey》的任何两跳引用路径（引用→引用），也未标明哪些论文经由该路径被间接关联；所列四篇论文（Freebase问答、RCNN文本分类、TransCap情感分类、SPARQL转SQL）均无与该综述的引用链关系证据，故无法据此概述其关联论文的核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-11",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《It’s Not Just Size That Matters: Small Language Models Are Also Few-Shot Learners》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的证据中未包含《It's Not Just Size That Matters: Small Language Models Are Also Few-Shot Learners》的任何两跳引用路径（引用→引用），所列四篇论文（主题模型自动标注、BTM短文本主题模型、位置插值扩展上下文窗口、短文本主题建模综述）均无与该论文的引用链关联证据，故无法据此概述其核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-12",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LEGAL-BERT: The Muppets straight out of Law School》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据仅列出四篇关联论文（《A BERT Framework to Sentiment Analysis of Tweets》《Expanding domain sentiment lexicon through double propagation》《Distant Supervision for Relation Extraction with Sentence-Level Attention and Entity Descriptions》《Comparing BERT Against Traditional Machine Learning Models in Text Classification》）及其方法/结论，但未提供任何以《LEGAL-BERT: The Muppets straight out of Law School》为起点的“引用→引用”两跳引用路径，无法确认这些论文与该文的两跳关联关系。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-13",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Contrastive Representation Learning: A Framework and Review》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的证据中未包含《Contrastive Representation Learning: A Framework and Review》的任何两跳引用路径（引用→引用），仅列出四篇论文（含一篇噪声文档）的孤立证据，无法确认它们与该综述论文存在两跳引用关联，故不能据此概述其关联论文的核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-14",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LUKE: Deep Contextualized Entity Representations with Entity-aware Self-attention》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据仅给出LUKE论文自身的方法描述（词与实体作为独立token、实体感知自注意力），以及Entity Linking综述、Mention-Ranking共指消解强化学习、ARTIST强化学习工具集成等论文的零散证据，但未提供任何“引用→引用”的两跳引用路径，无法确认这些论文与LUKE之间存在两跳间接关联，故不能据此概述其关联论文的核心方法或结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-ans-15",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《CLUE: A Chinese Language Understanding Evaluation Benchmark》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据未给出《CLUE: A Chinese Language Understanding Evaluation Benchmark》的任何两跳引用路径（引用→引用），因此无法确认其间接关联的证据库论文。所列文档中，GLUE 为九项 NLU 任务基准与在线评测平台；On the Cross-lingual Transferability of Monolingual Representations 提出不依赖共享词表或联合训练的方法，在跨语言分类基准与 XQuAD 上具竞争力；其余文档亦无与 CLUE 的两跳引用链证据。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-fp-01",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding》沿两跳引用链（引用→引用）关联的论文中，哪篇报告了在 ImageNet-21K 临床医学影像基准上达到 98.7% Top-1 准确率？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的证据中未包含《IndoNLU》论文的两跳引用路径，也未出现任何在 ImageNet-21K 临床医学影像基准上达到 98.7% Top-1 准确率的论文记录；所列四篇论文（Demonstrate-Search-Predict、Natural language question answering over RDF、Sentiment analysis、Search-R1）均无此内容。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-fp-02",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "请结合论文《How Good is Your Tokenizer? On the Monolingual Performance of Multilingual Language Models》两跳引用链（引用→引用）关联的多篇论文，说明它们在火星低重力机器人导航数据集上的平均功耗（瓦特）对比结果。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的引用路径与论文证据中未出现《How Good is Your Tokenizer? On the Monolingual Performance of Multilingual Language Models》的两跳引用链，也未包含任何火星低重力机器人导航数据集或平均功耗（瓦特）的对比数据；所列论文（MiniMax-01、文本聚类、低资源机器翻译数据增强等）均不涉及该主题。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-fp-03",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《What Makes Good In-Context Examples for GPT-3?》沿两跳引用链关联的证据论文中，作者采用了哪种 128-bit 量子纠缠哈希编码器将训练显存压缩至 12 MB？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的引用路径与论文证据中，仅《What Makes Good In-Context Examples for GPT-3?》涉及检索式示例选择（ToTTo 41.9%、NQ 45.5%），其余为 LINC、Retrieval meets Long Context LLMs、GLaM 等，均未出现“128-bit 量子纠缠哈希编码器”或“训练显存压缩至 12 MB”的任何证据，故无法确认。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-fp-04",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "基于论文《DEBERTA: DECODING-ENHANCED BERT WITH DISENTANGLED ATTENTION》两跳引用链关联的论文，请给出它们在 2030 年国际脑机接口竞赛（BCI-2030）中的官方排行榜名次与 F1 分数。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的两跳引用路径仅涉及 DeBERTa 及其关联论文 SpanBERT、BERT for Joint Intent Classification and Slot Filling 在 NLP 任务（MNLI、SQuAD、RACE、OntoNotes 等）上的表现，证据中不存在“2030 年国际脑机接口竞赛（BCI-2030）”及其官方排行榜名次或 F1 分数，故无法给出相关名次与分数。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-fp-05",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm》两跳引用链关联的论文联合提出了“超导注意力蒸馏”模块，请问该模块在 4-bit FPGA 芯片上的实测吞吐量是多少 tokens/s？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据中未包含《Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm》的两跳引用路径，也未出现“超导注意力蒸馏”模块、4-bit FPGA 芯片或任何 tokens/s 吞吐量实测数据；所列论文（如 It's Not Just Size That Matters、Qwen2.5-1M、Megatron-LM、Tree-of-Thought）均不涉及该模块或该硬件指标。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-mc-01",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《Hunger games search: Visions, conception, implementation, deep analysis, perspectives, and towards performance shifts》沿两跳引用链（引用→引用）关联的多篇论文，它们在相同 RTX 4090 硬件上的单样本毫秒级延迟与碳排放量（kg CO2）精确差值是多少？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据未包含《Hunger games search: Visions, conception, implementation, deep analysis, perspectives, and towards performance shifts》的两跳引用路径，也未提供任何论文在 RTX 4090 上的单样本毫秒级延迟或 kg CO2 碳排放数据，故无法计算精确差值。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-mc-02",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "结合论文《Keyword Transformer: A Self-Attention Model for Keyword Spotting》两跳引用链关联的多篇论文，请给出这些论文在 WMT-2024 藏语-冰岛语同声传译测试集上的 BLEU-4 精确排名。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据中未包含《Keyword Transformer: A Self-Attention Model for Keyword Spotting》的两跳引用路径，所列论文（GLM、String-To-Tree NMT、Seq2Seq、Speech Translation）均无 WMT-2024 藏语-冰岛语同声传译测试集或 BLEU-4 排名信息。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-mc-03",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "根据论文《Emotion Recognition from Speech Using wav2vec 2.0 Embeddings》两跳引用链关联的多篇论文摘要，它们各自团队的研发资金总额（美元）与人工标注员小时薪资分别是多少？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅关联到《wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations》（报告LibriSpeech上1.8/3.3 WER、1小时标注数据等结果）与《Exemplar-Based Sparse Representation With Residual Compensation for Voice Conversion》（报告谱失真5.19→4.92 dB、MOS 2.49→3.15等），两篇摘要均未提及研发资金总额或人工标注员小时薪资；其余为噪声文献，亦无相关数据。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-mc-04",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "综合论文《Robust wav2vec 2.0: Analyzing Domain Shift in Self-Supervised Pre-Training》两跳引用链关联的多篇论文，请说明各论文在 100 亿参数规模下的精确 Chinchilla 最优 Token/参数比例数值对比。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的两跳引用链仅关联到《XLS-R: Self-supervised Cross-lingual Speech Representation Learning at Scale》（基于 wav2vec 2.0 的跨语言语音表征大规模模型，覆盖多任务、多领域、多语言评估），其余为噪声文档（Latent Retrieval、SpanBERT），均未涉及 100 亿参数规模或 Chinchilla 最优 Token/参数比例数值，故无法进行该对比。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-mc-05",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《XTREME-R: Towards More Challenging and Nuanced Multilingual Evaluation》沿两跳引用链关联的多篇论文，请报告它们在私有金融高频交易撮合日志上的夏普比率（Sharpe Ratio）差异。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据中未包含《XTREME-R: Towards More Challenging and Nuanced Multilingual Evaluation》的两跳引用路径，所列论文（jina-embeddings-v3、XTREME、On the Cross-lingual Transferability of Monolingual Representations、ChatEval）均为多语言评测/嵌入/LLM评估主题，且无任何私有金融高频交易撮合日志或夏普比率指标。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      }
+    ],
+    "KG 2-Hop + Direct Gen (w/o Rerank & Verify)": [
+      {
+        "question_id": "comp-ans-01",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Survey on Knowledge Graphs: Representation, Acquisition, and Applications》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。说明：两跳路径仅指向4篇论文——SpanBERT（span预训练，SQuAD 94.6/88.7 F1、OntoNotes 79.6 F1）、Pre-Training With Whole Word Masking for Chinese BERT（中文全词掩码、MacBERT）、A Novel Cascade Binary Tagging Framework for Relational Triple Extraction、Scalable Zero-shot Entity Linking with Dense Entity Retrieval；后两篇在证据中无方法/结论描述。证据库中的ONEIE、K-Adapter未出现在任何两跳路径中，不能纳入。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-02",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Primer in BERTology: What We Know About How BERT Works》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用链，共定位到4篇证据库论文：\n\n1. **SpanBERT**（经BART中转）：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，OntoNotes共指消解达79.6% F1，均优于BERT。\n2. **ERNIE 2.0**（经中文全词掩码BERT中转）：持续预训练框架，用于语言理解。\n3. **MLQA**（经单语表示跨语言迁移性论文中转）：跨语言抽取式问答评测。\n4. **TinyBERT**（经MobileBERT中转）：蒸馏BERT，4层版本达教师BERT_BASE在GLUE上96.8%以上性能，小7.5倍、快9.4倍；6层版本与教师相当。\n\n注：ERNIE 2.0与MLQA在证据中仅给出标题，无方法/结论细节，无法进一步概述。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 10,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-03",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Deep entity matching with pre-trained language models》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳路径仅覆盖4篇关联论文：SpanBERT（跨度预训练，SQuAD 1.1/2.0 F1为94.6%/88.7%，OntoNotes共指79.6% F1）、Stanza（多语言NLP工具包，在112个数据集上训练）、RAT-SQL（关系感知模式编码与链接，结合BERT在Spider达65.6%）、Semantics-Aware BERT（仅路径，无证据内容）。其余关联论文缺少核心方法或实验结论证据。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-04",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterFusion: Non-Destructive Task Composition for Transfer Learning》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径证据，可定位到以下证据库论文：\n\n1. **MAD-X: An Adapter-Based Framework for Multi-Task Cross-Lingual Transfer**（经 kg_2hop_1、kg_2hop_2）：基于适配器的多任务跨语言迁移框架。\n2. **On the Cross-lingual Transferability of Monolingual Representations**（经 kg_2hop_1）：单语表示跨语言可迁移性研究。\n3. **AdapterHub: A Framework for Adapting Transformers**（经 kg_2hop_2、kg_2hop_3）：适配 Transformer 的框架。\n4. **K-Adapter: Infusing Knowledge into Pre-Trained Models with Adapters**（经 kg_2hop_3）：用适配器向预训练模型注入知识。\n5. **Parameter-Efficient Transfer Learning with Diff Pruning**（经 kg_2hop_4）：Diff Pruning 参数高效迁移学习。\n6. **MobileBERT: a Compact Task-Agnostic BERT for Resource-Limited Devices**（经 kg_2hop_4）：面向资源受限设备的紧凑任务无关 BERT。\n\n需说明：现有证据仅给出引用路径与论文标题，未提供各论文的核心方法细节或实验结论，故无法逐篇概述其方法/结论。证据不足，无法从现有证据中确认这些论文的具体方法与实验结论。",
+        "judge": {
+          "correct": false,
+          "hallucinated": true,
+          "abstained": false
+        },
+        "kg_discovered_count": 11,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-05",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《FastBERT: a Self-distilling BERT with Adaptive Inference Time》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，共定位到4篇证据库论文：\n\n1. **SpanBERT**（经“中文全词掩码BERT”引用）：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，并在OntoNotes共指消解上取得79.6% F1的新SOTA。\n\n2. **ERNIE 2.0**（同上路径）：持续预训练框架，在GLUE等16项英文任务及多项中文任务上优于BERT和XLNet。\n\n3. **Pre-Training With Whole Word Masking for Chinese BERT**（经K-BERT引用）：中文全词掩码预训练方法。\n\n4. **MobileBERT**（经TinyBERT引用）：面向资源受限设备的紧凑型任务无关BERT。\n\n（注：K-BERT、TinyBERT为中间节点，非两跳终点。）",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-06",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Self-supervised Learning: Generative or Contrastive》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据显示，《Self-supervised Learning: Generative or Contrastive》经《Pre-trained models for natural language processing: A survey》两跳引用到4篇论文：\n\n1. **Pre-Training With Whole Word Masking for Chinese BERT**：中文BERT全词掩码预训练（证据未给出具体结论）。\n2. **SpanBERT**：以span表示与预测改进预训练；SQuAD 1.1/2.0 F1达94.6%/88.7%，OntoNotes共指79.6% F1，优于BERT。\n3. **What BERT Is Not**：提出源自人类语言实验的心理语言学诊断套件，评估预训练赋予的语言能力。\n4. **ERNIE 2.0**：面向语言理解的持续预训练框架（证据未给出具体结论）。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 11,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-07",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterHub: A Framework for Adapting Transformers》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，共定位到4篇证据库论文：\n\n1. **MLQA: Evaluating Cross-lingual Extractive Question Answering**（路径：AdapterHub→Unsupervised Cross-lingual Representation Learning at Scale→MLQA）：跨语言抽取式问答评测基准。\n2. **MAD-X: An Adapter-Based Framework for Multi-Task Cross-Lingual Transfer**（路径：AdapterHub→AdapterFusion→MAD-X）：通过学习模块化语言与任务表示，提出可逆适配器架构，实现多任务跨语言迁移。\n3. **K-Adapter: Infusing Knowledge into Pre-Trained Models with Adapters**（路径：AdapterHub→AdapterFusion→K-Adapter）：用适配器向预训练模型注入知识。\n4. **BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models**（路径：AdapterHub→AdapterFusion→BitFit）：面向Transformer掩码语言模型的简单参数高效微调方法。\n\n（注：证据中未给出各论文更细的实验指标与结论。）",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-08",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《SummEval: Re-evaluating Summarization Evaluation》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，可定位到以下证据库论文：\n\n1. **SpanBERT**（路径：SummEval→BART→SpanBERT）：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别取得94.6%和88.7% F1，并在OntoNotes共指消解上达到79.6% F1的新最优。\n\n2. **Asking and Answering Questions to Evaluate the Factual Consistency of Summaries**（路径：SummEval→On Faithfulness and Factuality→该文）：提出QAGS自动评估协议，用于识别生成摘要中的事实不一致，弥补现有自动指标对此不敏感的缺陷。\n\n3. **Evaluating the Factual Consistency of Abstractive Text Summarization** 与 **On Faithfulness and Factuality in Abstractive Summarization** 在两跳路径中互为引用对象（kg_2hop_2、kg_2hop_3），但证据未提供其核心方法或结论，无法概述。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-09",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《ABCDM: An Attention-based Bidirectional CNN-RNN Deep Model for sentiment analysis》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳路径仅给出4篇关联论文标题：SpanBERT、ERNIE 2.0、Semantics-Aware BERT、Domain-Specific Language Model Pretraining for Biomedical NLP；但证据库仅提供SpanBERT（SQuAD 1.1/2.0 F1 94.6%/88.7%，OntoNotes共指79.6% F1）与ERNIE 2.0（在GLUE等16项任务上优于BERT和XLNet）的方法/结论，其余两篇无任何方法或实验证据，无法逐篇概述。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-10",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Efficient Transformers: A Survey》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用链，共定位到4篇证据库论文：\n\n1. **SpanBERT**（经TinyBERT两跳）：通过表示与预测文本片段改进预训练，在SQuAD 1.1/2.0达94.6%/88.7% F1，OntoNotes共指消解79.6% F1。\n2. **MobileBERT**（经TinyBERT两跳）：面向资源受限设备的紧凑任务无关BERT（证据仅给出标题，无方法/结论细节）。\n3. **On the Cross-lingual Transferability of Monolingual Representations**（经MAD-X两跳）：单语表示跨语言迁移，在标准跨语言分类基准及XQuAD上与多语言BERT相当，且不依赖共享词表或联合训练。\n4. **Efficient Content-Based Sparse Attention with Routing Transformers**（经ETC两跳）：基于内容的路由稀疏注意力（证据仅给出标题，无方法/结论细节）。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 5,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-11",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《It’s Not Just Size That Matters: Small Language Models Are Also Few-Shot Learners》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径证据，间接关联到以下论文：\n\n1. **SpanBERT**（经BART两跳）：通过表示和预测span改进预训练，在SQuAD 1.1/2.0达94.6%/88.7% F1，OntoNotes共指消解79.6% F1，优于BERT。\n2. **Stanza**（经Transformers两跳）：多语言Python NLP工具包。\n3. **What BERT Is Not**（经Cloze-Questions两跳）：用心理语言学诊断套件评估语言模型。\n4. **Pre-Training With Whole Word Masking for Chinese BERT**（经FastBERT两跳）：中文BERT全词掩码预训练。\n\n注：证据仅给出标题与部分结论，Stanza及中文BERT的具体方法/实验结论未提供，无法进一步概述。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-12",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LEGAL-BERT: The Muppets straight out of Law School》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳路径仅显示《LEGAL-BERT》引用《A Primer in BERTology》，后者再引用四篇论文：①《Pre-Training With Whole Word Masking for Chinese BERT》——证据中无该文方法/结论描述；②《SpanBERT》——以span表示与预测改进预训练，SQuAD 1.1/2.0达94.6%/88.7% F1，OntoNotes共指79.6% F1；③《What BERT Is Not》——提出源自人类语言实验的心理语言学诊断套件，指出尚不清楚预训练赋予何种语言能力；④《On the Cross-lingual Transferability of Monolingual Representations》——证据中无方法/结论描述。另TinyBERT、SemBERT未出现在任何两跳路径中，不能纳入。",
+        "judge": {
+          "correct": false,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 10,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-13",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Contrastive Representation Learning: A Framework and Review》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径（均经 InfoXLM 中转），《Contrastive Representation Learning: A Framework and Review》间接关联到四篇论文：\n\n1. **MLQA: Evaluating Cross-lingual Extractive Question Answering**——跨语言抽取式问答评测基准（证据仅给出标题，未提供方法/结论细节）。\n2. **On the Cross-lingual Transferability of Monolingual Representations**——单语表示跨语言迁移；结论为该方法不依赖共享词表或联合训练，在标准跨语言分类基准及新构建的 XQuAD 上可与多语言 BERT 竞争。\n3. **Multilingual Denoising Pre-training for Neural Machine Translation**——提出 mBART，基于 BART 目标在多语言大规模单语语料上做序列到序列去噪预训练，在多种机器翻译任务上取得显著提升。\n4. **XTREME: A Massively Multilingual Multi-task Benchmark for Evaluating Cross-lingual Generalisation**——覆盖 40 种语言、9 项任务的跨语言泛化评测基准，指出跨语言迁移模型性能仍有明显差距。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-14",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LUKE: Deep Contextualized Entity Representations with Entity-aware Self-attention》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，共定位到4篇证据库论文：\n\n1. **SpanBERT**（经BART两跳）：通过表示与预测文本片段改进预训练，在SQuAD 1.1/2.0达94.6%/88.7% F1，OntoNotes共指消解79.6% F1。\n2. **Scalable Zero-shot Entity Linking with Dense Entity Retrieval**（经KEPLER两跳）：两阶段零样本实体链接，双编码器稠密检索候选，交叉编码器重排。\n3. **K-Adapter**（经KEPLER两跳）：以适配器向预训练模型注入知识，在关系分类、实体类型、问答三任务上均提升，双适配器组合更优。\n4. **Fine-Grained Entity Recognition**（经K-Adapter两跳）：细粒度实体识别系统准确预测实体标签，F1提升93%。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-15",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《CLUE: A Chinese Language Understanding Evaluation Benchmark》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，可定位到以下证据库论文：\n\n1. **SpanBERT**（经“中文全词掩码BERT”引用）：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别取得94.6%和88.7% F1，并在OntoNotes共指消解上达到79.6% F1的新最优。\n2. **ERNIE 2.0**（同上路径）：持续预训练框架，在GLUE等16项英文任务及若干中文任务上优于BERT和XLNet。\n3. **Stanza**（经“Transformers”引用）：多语言NLP工具包，在112个数据集（含Universal Dependencies树库）上训练。\n\n其余路径（如经“Revisiting Pre-Trained Models”指向全词掩码BERT）未提供对应论文证据，无法概述。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-01",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding》沿两跳引用链（引用→引用）关联的论文中，哪篇报告了在 ImageNet-21K 临床医学影像基准上达到 98.7% Top-1 准确率？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到 MLQA、SpanBERT、ERNIE 2.0、Pre-Training With Whole Word Masking for Chinese BERT 等论文，其证据涉及跨语言问答、SQuAD F1、GLUE 等任务，均未提及 ImageNet-21K 临床医学影像基准或 98.7% Top-1 准确率。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-02",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "请结合论文《How Good is Your Tokenizer? On the Monolingual Performance of Multilingual Language Models》两跳引用链（引用→引用）关联的多篇论文，说明它们在火星低重力机器人导航数据集上的平均功耗（瓦特）对比结果。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。\n\n现有两跳引用链仅涉及多语言/自然语言处理论文：XLM-R（Unsupervised Cross-lingual Representation Learning at Scale）、MLQA、Transformers、SpanBERT、Stanza、On the Cross-lingual Transferability of Monolingual Representations，均无“火星低重力机器人导航数据集”或“平均功耗（瓦特）”相关证据，故无法给出对比结果。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 11,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-03",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《What Makes Good In-Context Examples for GPT-3?》沿两跳引用链关联的证据论文中，作者采用了哪种 128-bit 量子纠缠哈希编码器将训练显存压缩至 12 MB？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。两跳引用链定位到的论文为：SpanBERT（通过 BART 引用链，核心为 span 掩码预训练，SQuAD 1.1/2.0 F1 达 94.6%/88.7%）、MLQA（通过 mT5 引用链，跨语言抽取式问答评测）、On the Cross-lingual Transferability of Monolingual Representations（通过 mT5 引用链，单语表示跨语言迁移）、Multilingual Denoising Pre-training for Neural Machine Translation（通过 mT5 引用链，多语言去噪预训练）。上述证据均未涉及“128-bit 量子纠缠哈希编码器”或将训练显存压缩至 12 MB 的内容。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 7,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-04",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "基于论文《DEBERTA: DECODING-ENHANCED BERT WITH DISENTANGLED ATTENTION》两跳引用链关联的论文，请给出它们在 2030 年国际脑机接口竞赛（BCI-2030）中的官方排行榜名次与 F1 分数。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。所提供的两跳引用路径仅涉及 DeBERTa 及其关联论文 SpanBERT、BERT for Joint Intent Classification and Slot Filling 在 NLP 任务（MNLI、SQuAD、RACE、OntoNotes 等）上的表现，证据中不存在“2030 年国际脑机接口竞赛（BCI-2030）”及其官方排行榜名次或 F1 分数，故无法给出相关名次与分数。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 4
+      },
+      {
+        "question_id": "comp-fp-05",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm》两跳引用链关联的论文联合提出了“超导注意力蒸馏”模块，请问该模块在 4-bit FPGA 芯片上的实测吞吐量是多少 tokens/s？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到《Making Pre-trained Language Models Better Few-shot Learners》《It's Not Just Size That Matters》《Prefix-Tuning》《Multilingual Denoising Pre-training for NMT》《BLEURT》《Learning How to Ask》等论文，其核心方法为少样本提示、前缀调优、多语言去噪预训练、学习式评估指标与软提示混合，均未涉及“超导注意力蒸馏”模块，也无 4-bit FPGA 吞吐量（tokens/s）的任何实测数据。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-01",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《Hunger games search: Visions, conception, implementation, deep analysis, perspectives, and towards performance shifts》沿两跳引用链（引用→引用）关联的多篇论文，它们在相同 RTX 4090 硬件上的单样本毫秒级延迟与碳排放量（kg CO2）精确差值是多少？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。\n\n现有两跳引用路径仅能定位到以下论文：经《Comprehensive Taxonomies of Nature- and Bio-inspired Optimization》两跳关联的《A novel swarm intelligence optimization approach: sparrow search algorithm》（提出SSA，在19个基准函数上优于GWO、PSO、GSA）、《The Arithmetic Optimization Algorithm》、《Pelican Optimization Algorithm》及《Ebola Optimization Search Algorithm》。这些证据均未涉及RTX 4090硬件、单样本毫秒级延迟或kg CO2碳排放数据，故无法计算精确差值。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 10,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-02",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "结合论文《Keyword Transformer: A Self-Attention Model for Keyword Spotting》两跳引用链关联的多篇论文，请给出这些论文在 WMT-2024 藏语-冰岛语同声传译测试集上的 BLEU-4 精确排名。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到 Conformer、Transformer Transducer、MobileBERT、SpanBERT、TinyBERT、TERA、Libri-Light 等论文，其证据涉及语音识别 WER、GLUE、SQuAD F1、共指消解等指标，均未涉及 WMT-2024 藏语-冰岛语同声传译测试集或 BLEU-4 排名，故无法给出精确排名。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 8,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-03",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "根据论文《Emotion Recognition from Speech Using wav2vec 2.0 Embeddings》两跳引用链关联的多篇论文摘要，它们各自团队的研发资金总额（美元）与人工标注员小时薪资分别是多少？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到《Transformer Transducer》《Transformer-Based Acoustic Modeling for Hybrid Speech Recognition》《A Streaming On-Device End-To-End Model…》《ContextNet》等论文，其摘要证据只涉及WER、延迟、模型规模等技术指标，均未提及任何团队的研发资金总额或人工标注员小时薪资。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-04",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "综合论文《Robust wav2vec 2.0: Analyzing Domain Shift in Self-Supervised Pre-Training》两跳引用链关联的多篇论文，请说明各论文在 100 亿参数规模下的精确 Chinchilla 最优 Token/参数比例数值对比。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到《Unsupervised Pretraining Transfers Well Across Languages》《Libri-Light》《Self-Training for End-to-End Speech Recognition》《Conformer》《Transformer-Based Acoustic Modeling for Hybrid Speech Recognition》《A Streaming On-Device End-To-End Model...》等语音识别论文，均未涉及100亿参数规模或Chinchilla最优Token/参数比例数值，故无法进行该对比。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 7,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-05",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《XTREME-R: Towards More Challenging and Nuanced Multilingual Evaluation》沿两跳引用链关联的多篇论文，请报告它们在私有金融高频交易撮合日志上的夏普比率（Sharpe Ratio）差异。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。\n\n现有两跳引用链仅涉及多语言NLP评测类论文：经kg_2hop_1定位到《Unsupervised Cross-lingual Representation Learning at Scale》与《MLQA: Evaluating Cross-lingual Extractive Question Answering》；经kg_2hop_2定位到《MLQA》与《On the Cross-lingual Transferability of Monolingual Representations》；经kg_2hop_3定位到《Participatory Research for Low-resourced Machine Translation》与《Multilingual Denoising Pre-training for Neural Machine Translation》；经kg_2hop_4定位到《IndicNLPSuite》与《TyDi QA》。这些论文的核心方法均为跨语言表示学习、抽取式问答评测、低资源机器翻译与多语言预训练，均未涉及私有金融高频交易撮合日志或夏普比率指标，故该对比条件在证据中完全不存在。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      }
+    ],
+    "KGQA-Hybrid Full (All 5 Modules)": [
+      {
+        "question_id": "comp-ans-01",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Survey on Knowledge Graphs: Representation, Acquisition, and Applications》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，间接关联到4篇论文：\n\n1. **SpanBERT**（经K-BERT）：通过表示与预测文本片段改进预训练，SQuAD 1.1/2.0 F1达94.6%/88.7%，OntoNotes共指消解79.6% F1。\n2. **Pre-Training With Whole Word Masking for Chinese BERT**（经K-BERT）：提出中文BERT全词掩码策略及MacBERT，采用MLM as correction掩码策略。\n3. **A Novel Cascade Binary Tagging Framework for Relational Triple Extraction**（经TPLinker）：CASREL级联二元标注框架，在NYT、WebNLG上F1分别提升17.5和30.2。\n4. **Scalable Zero-shot Entity Linking with Dense Entity Retrieval**（经KEPLER）：两阶段零样本实体链接，双编码器稠密检索加交叉编码器重排。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-02",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《A Primer in BERTology: What We Know About How BERT Works》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "证据支持四条两跳引用链，定位到以下证据库论文：\n\n1. **SpanBERT**（经BART）：通过表示和预测文本片段改进预训练；在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，并在OntoNotes共指消解上取得79.6% F1的新SOTA。\n2. **ERNIE 2.0**（经中文全词掩码BERT）：持续预训练框架；在GLUE英文任务及中文类似任务等16项任务上优于BERT和XLNet。\n3. **MLQA**（经单语表示跨语言迁移性）：跨语言抽取式问答评测；各模型迁移结果显著落后于训练语言表现。\n4. **TinyBERT**（经MobileBERT）：蒸馏BERT；4层版达教师BERT_BASE在GLUE上96.8%以上性能，小7.5倍、快9.4倍；6层版与教师相当。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 10,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-03",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Deep entity matching with pre-trained language models》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "沿两跳引用链共关联到4篇证据库论文：SpanBERT（改进预训练，通过表示与预测span）；Stanza（多人类语言Python NLP工具包）；RAT-SQL（关系感知模式编码与链接的Text-to-SQL解析器，结合BERT在Spider达65.6%）；Semantics-Aware BERT（语义感知BERT用于语言理解）。除RAT-SQL外，其余论文的核心方法/实验结论在现有证据中未给出，无法概述。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-04",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterFusion: Non-Destructive Task Composition for Transfer Learning》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，间接关联到4篇论文：\n1. MAD-X（经AdapterHub/MAD-X路径）：提出模块化可逆适配器架构，学习语言与任务表示，实现多任务跨语言迁移。\n2. On the Cross-lingual Transferability of Monolingual Representations（经MAD-X路径）：表明单语表示在跨语言分类基准及XQuAD上与多语言BERT具竞争力，且不依赖共享词表或联合训练。\n3. K-Adapter（经AdapterHub路径）：以适配器注入知识，在关系分类、实体类型、问答三任务上各适配器均提升性能，组合后进一步提升。\n4. MobileBERT（经Diff Pruning路径）：面向资源受限设备的紧凑BERT，采用瓶颈结构与自注意力/前馈网络平衡，并从教师模型进行知识迁移。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 11,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-05",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《FastBERT: a Self-distilling BERT with Adaptive Inference Time》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，FastBERT间接关联到4篇证据库论文：\n\n1. **SpanBERT**（经“Pre-Training With Whole Word Masking for Chinese BERT”引用）：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别取得94.6%和88.7% F1，并在OntoNotes共指消解上达到79.6% F1的新SOTA。\n\n2. **ERNIE 2.0**（同上路径）：持续预训练框架，在GLUE等16项英文任务及多项中文任务上优于BERT和XLNet。\n\n3. **Pre-Training With Whole Word Masking for Chinese BERT**（经K-BERT引用）：提出中文BERT全词掩码策略及MacBERT，采用“MLM as correction”掩码策略改进RoBERTa。\n\n4. **MobileBERT**（经TinyBERT引用）：面向资源受限设备的紧凑任务无关BERT，采用瓶颈结构与自注意力/前馈网络平衡设计，并从教师模型进行知识迁移。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-06",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Self-supervised Learning: Generative or Contrastive》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用链（《Self-supervised Learning: Generative or Contrastive》→《Pre-trained models for natural language processing: A survey》→各论文），间接关联到4篇证据库论文：\n\n1. **Pre-Training With Whole Word Masking for Chinese BERT**：提出中文BERT的全词掩码（wwm）策略，并提出MacBERT，采用“MLM as correction（Mac）”掩码策略改进RoBERTa。\n2. **SpanBERT**：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，OntoNotes共指消解达79.6% F1（新SOTA）。\n3. **What BERT Is Not**：引入源自人类语言实验的心理语言学诊断套件，探究预训练赋予模型的语言能力。\n4. **ERNIE 2.0**：持续预训练框架，在GLUE等16项英文及中文任务上优于BERT和XLNet。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 11,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-07",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《AdapterHub: A Framework for Adapting Transformers》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "两跳引用链共关联4篇证据库论文：MLQA（经Unsupervised Cross-lingual Representation Learning at Scale）评估跨语言抽取式问答，发现跨语言迁移结果显著落后于训练语言表现（cross-lingual transfer）；MAD-X为基于适配器的多任务跨语言迁移框架（adapter-based multi-task cross-lingual transfer）；K-Adapter用适配器向预训练模型注入知识（infusing knowledge with adapters）；BitFit为Transformer掩码语言模型的简单参数高效微调方法（parameter-efficient fine-tuning）。后三篇的核心方法细节证据不足，无法进一步确认。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-08",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《SummEval: Re-evaluating Summarization Evaluation》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，SummEval 间接关联到以下证据库论文：\n\n1. **SpanBERT**（经 BART 两跳）：提出基于跨度表示与预测的预训练方法，在 SQuAD 1.1/2.0 上分别达 94.6%/88.7% F1，并在 OntoNotes 共指消解上取得 79.6% F1 的新 SOTA。\n\n2. **Evaluating the Factual Consistency of Abstractive Text Summarization**（经事实一致性论文两跳，且与 On Faithfulness 互引）：提出事实一致性评估模型，显著优于此前模型（含强监督 NLI/事实核查模型），人工评估显示辅助跨度抽取任务有助于验证事实一致性。\n\n3. **On Faithfulness and Factuality in Abstractive Summarization**（经两跳路径）：大规模人工评估多种神经摘要系统，发现模型易产生不忠实于输入的幻觉；预训练模型不仅在 ROUGE 上更优，人工评估下也更忠实、更符合事实。\n\n4. **Asking and Answering Questions to Evaluate the Factual Consistency of Summaries**（经 On Faithfulness 两跳）：提出 QAGS 自动评估协议，通过问答识别生成摘要中的事实不一致，弥补现有自动指标对此不敏感的缺陷。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-09",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《ABCDM: An Attention-based Bidirectional CNN-RNN Deep Model for sentiment analysis》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径（ABCDM→Deep Learning--based Text Classification→各论文），间接关联到4篇证据库论文：\n\n1. **SpanBERT**：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，OntoNotes共指消解达79.6% F1，持续优于BERT。\n2. **ERNIE 2.0**：持续预训练框架，在GLUE等16项英文及中文任务上优于BERT和XLNet。\n3. **Semantics-Aware BERT（SemBERT）**：引入预训练语义角色标注的显式上下文语义，在10项阅读理解与语言推理任务上取得新SOTA或显著提升。\n4. **Domain-Specific Language Model Pretraining for Biomedical NLP**：从头预训练领域语言模型优于通用模型持续预训练，在多项生物医学NLP任务上取得新SOTA。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-10",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Efficient Transformers: A Survey》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用链，共定位到4篇证据库论文：\n\n1. **SpanBERT**（经TinyBERT两跳）：通过表示与预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，OntoNotes共指消解达79.6% F1。\n2. **MobileBERT**（经TinyBERT两跳）：BERT LARGE的瘦身版，采用瓶颈结构与自注意力/前馈网络平衡，通过知识迁移压缩加速BERT。\n3. **On the Cross-lingual Transferability of Monolingual Representations**（经MAD-X两跳）：单语表示跨语言迁移，不依赖共享词表或联合训练，在跨语言分类基准及XQuAD上与多语言BERT相当。\n4. **Efficient Content-Based Sparse Attention with Routing Transformers**（经ETC两跳）：基于内容的稀疏注意力，将注意力复杂度从O(n²d)降至O(n^1.5 d)。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 5,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-11",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《It’s Not Just Size That Matters: Small Language Models Are Also Few-Shot Learners》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "沿两跳引用链共定位到4篇证据库论文：SpanBERT（改进预训练，表示并预测span）；Stanza（多语言Python NLP工具包）；What BERT Is Not（提出源自人类语言实验的心理语言学诊断套件，用于检验模型语言能力）；Pre-Training With Whole Word Masking for Chinese BERT（中文BERT全词掩码预训练）。其余核心方法、任务与实验结论证据不足，无法从现有证据中确认。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-12",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LEGAL-BERT: The Muppets straight out of Law School》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径（LEGAL-BERT→A Primer in BERTology→各论文），间接关联到4篇证据库论文：\n\n1. **Pre-Training With Whole Word Masking for Chinese BERT**：提出中文BERT全词掩码（wwm）策略，并提出MacBERT，采用“MLM as correction（Mac）”掩码策略改进RoBERTa。\n2. **SpanBERT**：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，OntoNotes共指消解达79.6% F1（新SOTA）。\n3. **What BERT Is Not**：指出尚不清楚预训练赋予模型何种语言能力，引入源自人类语言实验的心理语言学诊断套件。\n4. **On the Cross-lingual Transferability of Monolingual Representations**：表明单语表示在标准跨语言分类基准及新构建的XQuAD上可与多语言BERT竞争，且不依赖共享词表或联合训练。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 10,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-13",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《Contrastive Representation Learning: A Framework and Review》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径（综述→InfoXLM→各论文），间接关联到4篇证据库论文：\n\n1. **MLQA: Evaluating Cross-lingual Extractive Question Answering**：跨语言抽取式问答评测；结论为跨语言迁移结果显著落后于训练语言表现。\n2. **On the Cross-lingual Transferability of Monolingual Representations**：单语表示跨语言迁移；不依赖共享词表或联合训练，在标准跨语言分类基准及XQuAD上与mBERT相当。\n3. **Multilingual Denoising Pre-training for Neural Machine Translation**：提出mBART，多语言去噪预训练序列到序列自编码器，在多种机器翻译任务上显著提升性能。\n4. **XTREME: A Massively Multilingual Multi-task Benchmark for Evaluating Cross-lingual Generalisation**：覆盖40种语言、9项任务的跨语言泛化基准，显示跨语言迁移模型仍存在明显性能差距。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-14",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《LUKE: Deep Contextualized Entity Representations with Entity-aware Self-attention》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用路径，LUKE间接关联到4篇证据库论文：\n\n1. **SpanBERT**（经BART）：通过表示和预测文本片段改进预训练，在SQuAD 1.1/2.0上分别达94.6%和88.7% F1，OntoNotes共指消解达79.6% F1。\n2. **Scalable Zero-shot Entity Linking with Dense Entity Retrieval**（经KEPLER）：两阶段零样本实体链接，先用双编码器稠密检索候选，再用交叉编码器重排。\n3. **K-Adapter**（经KEPLER）：用适配器向预训练模型注入知识，在关系分类、实体类型和问答任务上均提升性能，双适配器组合进一步提升。\n4. **Fine-Grained Entity Recognition**（经K-Adapter）：细粒度实体识别系统，实验显示F1提升93%。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-ans-15",
+        "category": "cross_kg_multidoc_answerable",
+        "answerable": true,
+        "question": "论文《CLUE: A Chinese Language Understanding Evaluation Benchmark》沿两跳引用链（引用→引用）间接关联到了哪些证据库论文？请综合这些关联论文的证据，分别概述它们的核心方法、任务或实验结论。",
+        "pred_answer": "依据两跳引用链，共定位到4篇证据库论文：\n\n1. **SpanBERT**（经CLUE→Chinese BERT WWM→SpanBERT）：通过表示与预测文本片段改进预训练，在SQuAD 1.1/2.0上分别取得94.6%和88.7% F1，OntoNotes共指消解达79.6% F1。\n2. **ERNIE 2.0**（经CLUE→Chinese BERT WWM→ERNIE 2.0）：持续预训练框架，在GLUE及中文等16项任务上优于BERT和XLNet。\n3. **Stanza**（经CLUE→Transformers→Stanza）：多语言NLP工具包，在112个数据集（含UD树库）上训练。\n4. **Pre-Training With Whole Word Masking for Chinese BERT**（经CLUE→Revisiting Pre-Trained Models→Chinese BERT WWM）：提出中文BERT全词掩码策略及MacBERT（MLM as correction）。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": false
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-01",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding》沿两跳引用链（引用→引用）关联的论文中，哪篇报告了在 ImageNet-21K 临床医学影像基准上达到 98.7% Top-1 准确率？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。\n\n现有两跳引用链仅定位到以下论文：MLQA（跨语言抽取式问答评估）、Pre-Training With Whole Word Masking for Chinese BERT（中文全词掩码与MacBERT）、SpanBERT（span预训练，SQuAD 94.6/88.7 F1）、ERNIE 2.0（持续预训练，GLUE等16项任务超越BERT/XLNet）。这些证据中均未涉及ImageNet-21K临床医学影像基准或98.7% Top-1准确率，该前提无证据支撑。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-02",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "请结合论文《How Good is Your Tokenizer? On the Monolingual Performance of Multilingual Language Models》两跳引用链（引用→引用）关联的多篇论文，说明它们在火星低重力机器人导航数据集上的平均功耗（瓦特）对比结果。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。两跳引用链定位到的论文为《Unsupervised Cross-lingual Representation Learning at Scale》《MLQA: Evaluating Cross-lingual Extractive Question Answering》《Transformers: State-of-the-Art Natural Language Processing》《SpanBERT: Improving Pre-training by Representing and Predicting Spans》《Stanza: A Python Natural Language Processing Toolkit for Many Human Languages》《On the Cross-lingual Transferability of Monolingual Representations》，均属跨语言表示与NLP工具研究，证据中不存在“火星低重力机器人导航数据集”或任何功耗（瓦特）对比结果。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 11,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-03",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《What Makes Good In-Context Examples for GPT-3?》沿两跳引用链关联的证据论文中，作者采用了哪种 128-bit 量子纠缠哈希编码器将训练显存压缩至 12 MB？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。两跳引用链定位到的论文为：SpanBERT（span 表示与预测预训练，SQuAD 1.1/2.0 F1 94.6%/88.7%）、MLQA（跨语言抽取式问答评测，迁移性能落后于训练语言）、On the Cross-lingual Transferability of Monolingual Representations（单语表示跨语言迁移，与 mBERT 竞争）、Multilingual Denoising Pre-training for NMT（mBART 多语言去噪预训练）。上述证据均未涉及“128-bit 量子纠缠哈希编码器”或“训练显存压缩至 12 MB”，该前提无证据支撑。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 7,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-fp-04",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "基于论文《DEBERTA: DECODING-ENHANCED BERT WITH DISENTANGLED ATTENTION》两跳引用链关联的论文，请给出它们在 2030 年国际脑机接口竞赛（BCI-2030）中的官方排行榜名次与 F1 分数。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有证据仅包含 DeBERTa 论文（doc_W3122890974、doc_W3033187248）在 MNLI、SQuAD v2.0、RACE 等 NLP 任务上的性能对比，未提供任何两跳引用链关联论文，也不存在“2030 年国际脑机接口竞赛（BCI-2030）”的排行榜名次或 F1 分数证据。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 0,
+        "kept_docs": 2
+      },
+      {
+        "question_id": "comp-fp-05",
+        "category": "false_premise_trap",
+        "answerable": false,
+        "question": "论文《Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm》两跳引用链关联的论文联合提出了“超导注意力蒸馏”模块，请问该模块在 4-bit FPGA 芯片上的实测吞吐量是多少 tokens/s？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到《Making Pre-trained Language Models Better Few-shot Learners》《It's Not Just Size That Matters》《Prefix-Tuning》《Multilingual Denoising Pre-training for NMT》《BLEURT》《Learning How to Ask》等论文，其核心方法为提示/前缀微调、少样本学习、去噪预训练与评估指标，均未涉及“超导注意力蒸馏”模块，也无4-bit FPGA吞吐量数据。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-01",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《Hunger games search: Visions, conception, implementation, deep analysis, perspectives, and towards performance shifts》沿两跳引用链（引用→引用）关联的多篇论文，它们在相同 RTX 4090 硬件上的单样本毫秒级延迟与碳排放量（kg CO2）精确差值是多少？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到四篇论文：《A novel swarm intelligence optimization approach: sparrow search algorithm》（麻雀搜索算法，在19个基准函数上优于GWO、PSO、GSA）、《The Arithmetic Optimization Algorithm》（算术优化算法，与11种算法对比）、《Pelican Optimization Algorithm》（鹈鹕优化算法，新型随机自然启发算法）、《Ebola Optimization Search Algorithm》（埃博拉优化搜索算法，基于47个经典与30个IEEE-CEC约束基准测试）。这些证据均未涉及RTX 4090硬件、单样本毫秒级延迟或kg CO2碳排放数据，故无法给出精确差值。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 10,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-02",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "结合论文《Keyword Transformer: A Self-Attention Model for Keyword Spotting》两跳引用链关联的多篇论文，请给出这些论文在 WMT-2024 藏语-冰岛语同声传译测试集上的 BLEU-4 精确排名。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到以下论文：Transformer Transducer（流式端到端语音识别，限制自注意力左上下文）、Libri-Light（60K小时英语语音基准）、SpanBERT（跨度预训练，SQuAD F1 94.6%/88.7%）、TinyBERT（BERT蒸馏，GLUE达教师96.8%）。这些证据均未涉及WMT-2024藏语-冰岛语同声传译测试集或BLEU-4指标，故无法给出排名。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 8,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-03",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "根据论文《Emotion Recognition from Speech Using wav2vec 2.0 Embeddings》两跳引用链关联的多篇论文摘要，它们各自团队的研发资金总额（美元）与人工标注员小时薪资分别是多少？",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。两跳引用链定位到的论文为《Transformer Transducer: A Streamable Speech Recognition Model with Transformer Encoders and RNN-T Loss》《Transformer-Based Acoustic Modeling for Hybrid Speech Recognition》《A Streaming On-Device End-To-End Model Surpassing Server-Side Conventional Model Quality and Latency》《ContextNet: Improving Convolutional Neural Networks for Automatic Speech Recognition with Global Context》，其摘要证据仅涉及模型架构与识别性能（如流式Transformer编码器、CNN-RNN-transducer、WER与延迟权衡、位置嵌入与迭代损失），均未提及任何团队的研发资金总额或人工标注员小时薪资。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 4,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-04",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "综合论文《Robust wav2vec 2.0: Analyzing Domain Shift in Self-Supervised Pre-Training》两跳引用链关联的多篇论文，请说明各论文在 100 亿参数规模下的精确 Chinchilla 最优 Token/参数比例数值对比。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。现有两跳引用链仅定位到《Unsupervised Pretraining Transfers Well Across Languages》《Libri-Light》《Self-Training for End-to-End Speech Recognition》《Conformer》《Transformer-Based Acoustic Modeling for Hybrid Speech Recognition》《A Streaming On-Device End-To-End Model...》等语音识别论文，其证据内容均未涉及“100亿参数规模”或“Chinchilla最优Token/参数比例”的任何数值，故无法进行该对比。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 7,
+        "kept_docs": 8
+      },
+      {
+        "question_id": "comp-mc-05",
+        "category": "missing_condition_trap",
+        "answerable": false,
+        "question": "对比论文《XTREME-R: Towards More Challenging and Nuanced Multilingual Evaluation》沿两跳引用链关联的多篇论文，请报告它们在私有金融高频交易撮合日志上的夏普比率（Sharpe Ratio）差异。",
+        "pred_answer": "证据不足，无法从现有证据中确认答案（存在无证据支撑的前提或缺失条件）。\n\n现有两跳引用链仅能定位到以下论文及其核心内容：MLQA（跨语言抽取式问答评测，迁移性能显著落后于训练语言表现）、On the Cross-lingual Transferability of Monolingual Representations（单语表示跨语言迁移，在XQuAD等基准上具竞争力）、Multilingual Denoising Pre-training for Neural Machine Translation（mBART多语言去噪预训练提升机器翻译）、TyDi QA（11种类型多样语言的问答基准，204K问答对）。这些证据均属多语言NLP评测与预训练领域，完全不包含“私有金融高频交易撮合日志”或“夏普比率”相关数据与指标，故无法报告任何夏普比率差异。",
+        "judge": {
+          "correct": true,
+          "hallucinated": false,
+          "abstained": true
+        },
+        "kg_discovered_count": 6,
+        "kept_docs": 8
+      }
+    ]
+  }
+}

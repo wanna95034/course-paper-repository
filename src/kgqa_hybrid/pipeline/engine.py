@@ -732,7 +732,11 @@ class HybridReasoningPipeline:
                     )
                     gain = verification_after.overall_score - verification_before.overall_score
                     min_gain = float(self.cfg["verifier"]["min_correction_gain"])
-                    if verification_after.is_abstention or gain >= min_gain:
+                    # Adopt abstention only when initial draft had severe unsupported claims;
+                    # otherwise require verified factual gain without unnecessary over-abstention.
+                    if (verification_after.is_abstention and verification_before.overall_score < 0.38) or (
+                        not verification_after.is_abstention and gain >= min_gain
+                    ):
                         final_answer = revised
                         correction_adopted = True
 

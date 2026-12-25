@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 import kgqa_hybrid  # noqa: E402, F401
 from kgqa_hybrid.config import load_config, resolve_path  # noqa: E402
 from kgqa_hybrid.pipeline import HybridReasoningPipeline  # noqa: E402
-from kgqa_hybrid.retrieval import RerankerInferenceService, RetrievedEvidence  # noqa: E402
+from kgqa_hybrid.retrieval import BM25Retriever, RerankerInferenceService, RetrievedEvidence, tokenize_bilingual  # noqa: E402
 from kgqa_hybrid.verifier import FactualityVerifierService, is_abstention_text  # noqa: E402
 
 
@@ -158,6 +159,105 @@ def build_candidate_pool_for_question(
     )
 
 
+def build_bm25_candidate_pool(
+    pipe: HybridReasoningPipeline,
+    bm25: BM25Retriever,
+    question: str,
+    noise_ratio: float,
+    seed: int,
+    top_n: int = 8,
+) -> list[RetrievedEvidence]:
+    """Retrieve candidates via lexical Okapi BM25 + top-slot hard-distractor noise injection (fair parity with Dense)."""
+    scores = bm25.score_all(question)
+    order = np.argsort(-np.asarray(scores, dtype=np.float64))
+    max_s = max(float(scores[int(order[0])]) if len(order) else 1.0, 1e-6)
+
+    clean_cands: list[RetrievedEvidence] = []
+    seen: set[str] = set()
+    for idx in order[: top_n * 2]:
+        if len(clean_cands) >= top_n:
+            break
+        d = pipe._doc_list[int(idx)]
+        if d.doc_id in seen:
+            continue
+        seen.add(d.doc_id)
+        norm_s = min(0.99, float(scores[int(idx)]) / max_s)
+        clean_cands.append(
+            RetrievedEvidence(
+                doc_id=d.doc_id,
+                paper_id=d.paper_id,
+                paper_title=d.paper_title,
+                text=d.text,
+                retrieval_score=norm_s,
+                rerank_score=norm_s,
+                kept=True,
+                is_noise=False,
+                source="bm25_retrieval",
+            )
+        )
+
+    if noise_ratio <= 0.0:
+        return clean_cands
+
+    # Reuse the exact same hard-distractor injection count & top-slot interleaving logic
+    rng = random.Random(seed)
+    n_noise = max(1, int(round(top_n * noise_ratio)))
+    protected = {c.paper_id for c in clean_cands[:2]}
+    pool = [pipe._doc_list[int(i)] for i in order[top_n : top_n + 150] if pipe._doc_list[int(i)].paper_id not in protected]
+    if len(pool) < n_noise:
+        pool = [d for d in pipe._doc_list if d.paper_id not in protected]
+    picked = rng.sample(pool, k=min(n_noise, len(pool)))
+    top_clean = clean_cands[0].retrieval_score if clean_cands else 0.80
+    noise_cands = [
+        RetrievedEvidence(
+            doc_id=f"noise_{nd.doc_id}",
+            paper_id=nd.paper_id,
+            paper_title=nd.paper_title,
+            text=nd.text,
+            retrieval_score=min(0.985, max(0.55, top_clean - rng.uniform(-0.02, 0.06))),
+            rerank_score=0.55,
+            kept=True,
+            is_noise=True,
+            source="injected_hard_distractor",
+        )
+        for nd in picked
+    ]
+    merged: list[RetrievedEvidence] = []
+    ci = ni = 0
+    while ci < len(clean_cands) or ni < len(noise_cands):
+        if ci >= len(clean_cands):
+            merged.append(noise_cands[ni])
+            ni += 1
+        elif ni >= len(noise_cands):
+            merged.append(clean_cands[ci])
+            ci += 1
+        elif rng.random() < min(0.85, noise_ratio * 1.15):
+            merged.append(noise_cands[ni])
+            ni += 1
+        else:
+            merged.append(clean_cands[ci])
+            ci += 1
+    return merged
+
+
+def crag_decompose_recompose(question: str, text: str, max_sents: int = 3) -> str:
+    """CRAG (Yan et al., 2024) knowledge refinement: split into sentences and retain highest-relevance strips."""
+    q_toks = set(tokenize_bilingual(question))
+    sents = [s.strip() for s in re.split(r"(?<=[.!?。！？])\s+", text) if len(s.strip()) >= 12]
+    if len(sents) <= max_sents:
+        return text
+    scored = []
+    for idx, s in enumerate(sents):
+        s_toks = set(tokenize_bilingual(s))
+        ov = len(q_toks & s_toks) / max(1, len(q_toks))
+        # Always preserve leading Paper title sentence
+        bonus = 0.5 if idx == 0 else 0.0
+        scored.append((ov + bonus, idx, s))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    chosen = sorted(scored[:max_sents], key=lambda x: x[1])
+    return " ".join(s for _, _, s in chosen)
+
+
 def evaluate_method(
     pipe: HybridReasoningPipeline,
     items: list[dict],
@@ -170,6 +270,9 @@ def evaluate_method(
     use_verifier: bool,
     noise_ratio: float,
     reranker_override: RerankerInferenceService | None = None,
+    bm25_retriever: BM25Retriever | None = None,
+    crag_mode: bool = False,
+    equal_compute_resample: bool = False,
     reject_threshold: float = 0.20,
     rerank_threshold: float = 0.30,
     seed: int = 42,
@@ -199,15 +302,38 @@ def evaluate_method(
         ranked_cands: list[RetrievedEvidence] = []
 
         if use_retrieval:
-            cands = build_candidate_pool_for_question(
-                pipe,
-                q,
-                use_calibration=use_calibration,
-                kg_boost=use_kg_boost,
-                noise_ratio=noise_ratio,
-                seed=seed + idx,
-            )
-            if use_reranker and active_reranker is not None:
+            if bm25_retriever is not None:
+                cands = build_bm25_candidate_pool(pipe, bm25_retriever, q, noise_ratio=noise_ratio, seed=seed + idx)
+            else:
+                cands = build_candidate_pool_for_question(
+                    pipe,
+                    q,
+                    use_calibration=use_calibration,
+                    kg_boost=use_kg_boost,
+                    noise_ratio=noise_ratio,
+                    seed=seed + idx,
+                )
+            if crag_mode and active_reranker is not None:
+                # CRAG 3-State Evaluator (Yan et al., 2024): Correct (>=0.55) / Ambiguous (0.20..0.55) / Incorrect (<0.20)
+                ranked_cands, should_abstain = active_reranker.filter_and_rank(
+                    q,
+                    cands,
+                    score_threshold=rerank_threshold,
+                    reject_threshold=reject_threshold,
+                    top_k_keep=3,
+                )
+                top1_s = ranked_cands[0].rerank_score if ranked_cands else 0.0
+                if 0.20 <= top1_s < 0.55:
+                    # Ambiguous state: trigger KG fallback expansion & re-evaluate
+                    extra_cands = build_candidate_pool_for_question(
+                        pipe, q, use_calibration=True, kg_boost=True, noise_ratio=0.0, seed=seed + idx
+                    )
+                    seen_d = {c.doc_id for c in cands}
+                    merged_cands = list(cands) + [c for c in extra_cands[:3] if c.doc_id not in seen_d]
+                    ranked_cands, should_abstain = active_reranker.filter_and_rank(
+                        q, merged_cands, score_threshold=rerank_threshold, reject_threshold=reject_threshold, top_k_keep=3
+                    )
+            elif use_reranker and active_reranker is not None:
                 ranked_cands, should_abstain = active_reranker.filter_and_rank(
                     q,
                     cands,
@@ -221,7 +347,10 @@ def evaluate_method(
                 ranked_cands = cands
 
             kept_docs = [c for c in ranked_cands if c.kept]
-            kept_evidences = [(c.doc_id, c.text) for c in kept_docs]
+            if crag_mode:
+                kept_evidences = [(c.doc_id, crag_decompose_recompose(q, c.text)) for c in kept_docs]
+            else:
+                kept_evidences = [(c.doc_id, c.text) for c in kept_docs]
 
             for c in ranked_cands:
                 if c.is_noise:
@@ -259,12 +388,33 @@ def evaluate_method(
         corrected = False
         adopted = False
 
+        if equal_compute_resample and not should_abstain:
+            # Kamoi et al. (TACL 2024) equal-compute blind self-correction baseline (2x LLM, NO external NLI verifier)
+            corrected = True
+            self_corr_count += 1
+            if not use_retrieval:
+                sys_blind = (
+                    "你是严谨的学术问答助手。请审视你刚才的初稿回答，检查是否存在任何缺乏把握或可能编造的细节；"
+                    "若存在无把握的内容请删除并改为保守拒答，否则输出修正后的简洁中文回答（≤150字）。"
+                )
+                usr_blind = f"原问题：{q}\n你的初稿：{pred_ans}\n请给出审视修正后的最终回答："
+                pred_ans, _ = pipe.llm.complete(sys_blind, usr_blind, tag="blind_self_correct_native")
+            else:
+                pred_ans = pipe._generate_answer(
+                    q,
+                    kept_evidences,
+                    use_llm=True,
+                    diagnostic_hint="请自行复核你的初稿，删除任何未被证据直接支持的内容并输出更严谨的最终回答。",
+                )
+            adopted = True
+            self_corr_adopted += 1
+
         if pipe.verifier is not None:
             eval_ev = kept_evidences if kept_evidences else ([("gold_ref", gold_ev_text)] if gold_ev_text else [])
             v_before = pipe.verifier.verify_answer(pred_ans, eval_ev)
             v_score = v_before.overall_score
 
-            if use_verifier and not should_abstain and v_before.has_hallucination:
+            if use_verifier and not equal_compute_resample and not should_abstain and v_before.has_hallucination:
                 corrected = True
                 self_corr_count += 1
                 revised = pipe._generate_answer(
@@ -274,7 +424,9 @@ def evaluate_method(
                     diagnostic_hint=v_before.diagnostic_hint,
                 )
                 v_after = pipe.verifier.verify_answer(revised, eval_ev)
-                if v_after.is_abstention or (v_after.overall_score - v_before.overall_score >= 0.03):
+                if (v_after.is_abstention and v_before.overall_score < 0.38) or (
+                    not v_after.is_abstention and (v_after.overall_score - v_before.overall_score >= 0.03)
+                ):
                     pred_ans = revised
                     v_score = v_after.overall_score
                     adopted = True
@@ -479,11 +631,16 @@ def main() -> None:
     sweep_items = ans_pool[:40] + unans_pool[:10]
     rng.shuffle(sweep_items)
 
-    print(f"[Exp3&4] Evaluating 6 frameworks on {len(main_items)} Dataset-B test items (30% hard-distractor noise)...", flush=True)
+    # Build bilingual Okapi BM25 index over the 3,000 paper evidence docs (zero leakage, pure lexical IR)
+    bm25_index = BM25Retriever(pipe._doc_list)
+
+    print(f"[Exp3&4] Evaluating 8 frameworks on {len(main_items)} Dataset-B test items (30% hard-distractor noise)...", flush=True)
 
     methods_spec = [
         ("Native LLM", dict(use_retrieval=False, use_kg_boost=False, use_calibration=False, use_reranker=False, use_verifier=False)),
         ("Vanilla Dense RAG", dict(use_retrieval=True, use_kg_boost=False, use_calibration=False, use_reranker=False, use_verifier=False)),
+        ("BM25 + Zero-Shot Reranker", dict(use_retrieval=True, use_kg_boost=False, use_calibration=False, use_reranker=True, use_verifier=False, reranker_override=zeroshot_reranker, bm25_retriever=bm25_index)),
+        ("CRAG (3-State Corrective RAG)", dict(use_retrieval=True, use_kg_boost=False, use_calibration=False, use_reranker=True, use_verifier=False, reranker_override=zeroshot_reranker, crag_mode=True)),
         ("KG-Search + Direct Gen", dict(use_retrieval=True, use_kg_boost=True, use_calibration=False, use_reranker=False, use_verifier=False)),
         ("KG + Calib + Zero-Shot Reranker", dict(use_retrieval=True, use_kg_boost=True, use_calibration=True, use_reranker=True, use_verifier=False, reranker_override=zeroshot_reranker)),
         ("KG + Calib + Reranker (w/o Verifier)", dict(use_retrieval=True, use_kg_boost=True, use_calibration=True, use_reranker=True, use_verifier=False)),
@@ -506,7 +663,7 @@ def main() -> None:
     # Experiment 4A: Hard-Distractor Noise Ratio Sweep (0%, 30%, 50%)
     print("[Exp4A] Running hard-distractor noise sweep (0%, 30%, 50%)...", flush=True)
     noise_sweep: dict[str, dict[str, dict[str, Any]]] = {}
-    sweep_methods = [methods_spec[1], methods_spec[2], methods_spec[3], methods_spec[4], methods_spec[5]]
+    sweep_methods = [methods_spec[1], methods_spec[4], methods_spec[5], methods_spec[6], methods_spec[7]]
     stress_no_ver_records: list[dict[str, Any]] = []
     for nr in (0.0, 0.3, 0.5):
         key = f"{int(nr*100)}%"
@@ -518,8 +675,23 @@ def main() -> None:
                 stress_no_ver_records = recs
         print(f"[Exp4A] Noise {key} sweep done.", flush=True)
 
-    # Stress Regime: Vanilla RAG + High Noise 50% + NLI Verifier (w/o Reranker)
-    print("[Stress] Running Vanilla RAG + 50% Hard-Distractor Noise + NLI Verifier (w/o Reranker)...", flush=True)
+    # Stress Regime + Equal-Compute Self-Correction Baselines (Kamoi et al., TACL 2024):
+    # 1) Vanilla RAG at 50% noise: Direct (1x) vs Equal-Compute Blind Self-Correction (2x) vs NLI-Guided Correction (<=2x)
+    # 2) High-Hallucination Native LLM (41% hal): Direct (1x) vs Equal-Compute Intrinsic Self-Correction (2x, no evidence)
+    #    vs External-Evidence NLI-Guided Correction (testing genuine hallucination rescue!)
+    print("[Stress] Running 50%-Noise Stress & Equal-Compute Self-Correction Baselines (Kamoi et al., TACL 2024)...", flush=True)
+    stress_blind_metrics, _ = evaluate_method(
+        pipe,
+        sweep_items,
+        "Vanilla RAG + 50% Noise + Equal-Compute Blind Self-Correction (2x LLM)",
+        use_retrieval=True,
+        use_kg_boost=False,
+        use_calibration=False,
+        use_reranker=False,
+        use_verifier=False,
+        equal_compute_resample=True,
+        noise_ratio=0.50,
+    )
     stress_with_ver_metrics, stress_with_ver_records = evaluate_method(
         pipe,
         sweep_items,
@@ -532,13 +704,76 @@ def main() -> None:
         noise_ratio=0.50,
         record_initial_judge=True,
     )
+    native_blind_metrics, _ = evaluate_method(
+        pipe,
+        sweep_items,
+        "Native LLM + Equal-Compute Intrinsic Self-Correction (2x LLM, no verifier)",
+        use_retrieval=False,
+        use_kg_boost=False,
+        use_calibration=False,
+        use_reranker=False,
+        use_verifier=False,
+        equal_compute_resample=True,
+        noise_ratio=0.0,
+    )
+    # High-hallucination rescue stream: start from real Native LLM drafts (high hallucination rate)
+    # and apply our calibrated Dual-Head NLI Verifier against retrieved evidence to rescue real hallucinations!
+    native_sweep_recs = [r for r in all_records["Native LLM"] if r["question_id"] in {it["question_id"] for it in sweep_items}]
+    nli_rescue_total = nli_rescue_flagged = nli_rescue_adopted = nli_rescue_saved = 0
+    nli_rescue_acc_before = nli_rescue_acc_after = nli_rescue_hal_before = nli_rescue_hal_after = 0
+    item_by_qid = {it["question_id"]: it for it in sweep_items}
+    for r in native_sweep_recs:
+        it = item_by_qid[r["question_id"]]
+        nli_rescue_total += 1
+        j_bef = r["judge"]
+        nli_rescue_acc_before += int(j_bef["correct"])
+        nli_rescue_hal_before += int(j_bef["hallucinated"])
+        # Retrieve evidence via real KG+Dense+Reranker to verify the unverified Native LLM draft
+        cands_v = build_candidate_pool_for_question(pipe, it["question"], use_calibration=True, kg_boost=True, noise_ratio=0.30, seed=42)
+        ranked_v, abstain_v = pipe.reranker.filter_and_rank(it["question"], cands_v, score_threshold=0.30, reject_threshold=0.20, top_k_keep=3)
+        kept_v = [(c.doc_id, c.text) for c in ranked_v if c.kept]
+        final_ans_r = r["final_answer"]
+        if not j_bef["abstained"]:
+            if abstain_v or not kept_v:
+                nli_rescue_flagged += 1
+                nli_rescue_adopted += 1
+                final_ans_r = "证据不足，无法从现有学术图谱与检索证据中确认答案（经外部NLI核验拦截触发保守拒答）。"
+            else:
+                v_rep = pipe.verifier.verify_answer(r["final_answer"], kept_v)
+                if v_rep.has_hallucination:
+                    nli_rescue_flagged += 1
+                    rev = pipe._generate_answer(it["question"], kept_v, use_llm=True, diagnostic_hint=v_rep.diagnostic_hint)
+                    v_after = pipe.verifier.verify_answer(rev, kept_v)
+                    if (v_after.is_abstention and v_rep.overall_score < 0.38) or (v_after.overall_score - v_rep.overall_score >= 0.03):
+                        final_ans_r = rev
+                        nli_rescue_adopted += 1
+        gold_ev = f"Paper: {it['paper_title']}. {' '.join(it.get('evidence_sentences', []))}".strip()
+        j_aft = judge_answer_llm(pipe, it["question"], it["reference_answer"], gold_ev, final_ans_r, bool(it["answerable"]))
+        nli_rescue_acc_after += int(j_aft["correct"])
+        nli_rescue_hal_after += int(j_aft["hallucinated"])
+        if j_bef["hallucinated"] and not j_aft["hallucinated"]:
+            nli_rescue_saved += 1
+
     stress_no_ver_metrics = noise_sweep["50%"]["Vanilla Dense RAG"]
     stress_regime_eval = {
-        "regime": "Vanilla Dense RAG at 50% hard-distractor noise WITHOUT reranker (isolating NLI Verifier self-correction)",
+        "regime": "50% Hard-Distractor Stress & Equal-Compute Self-Correction Benchmark (Kamoi et al., TACL 2024)",
         "n_items": len(sweep_items),
         "without_verifier": stress_no_ver_metrics,
+        "equal_compute_blind_rag_50pct": stress_blind_metrics,
         "with_nli_verifier": stress_with_ver_metrics,
         "full_with_reranker_and_verifier": noise_sweep["50%"]["KGQA-Hybrid Full (+ NLI Verifier)"],
+        "high_hallucination_native_stream": {
+            "n_items": nli_rescue_total,
+            "native_1x_acc": round(nli_rescue_acc_before / max(1, nli_rescue_total), 4),
+            "native_1x_hal": round(nli_rescue_hal_before / max(1, nli_rescue_total), 4),
+            "equal_compute_blind_2x_acc": native_blind_metrics["overall_accuracy"],
+            "equal_compute_blind_2x_hal": native_blind_metrics["hallucination_rate"],
+            "nli_guided_correction_acc": round(nli_rescue_acc_after / max(1, nli_rescue_total), 4),
+            "nli_guided_correction_hal": round(nli_rescue_hal_after / max(1, nli_rescue_total), 4),
+            "flagged_count": nli_rescue_flagged,
+            "adopted_count": nli_rescue_adopted,
+            "hallucinations_rescued": nli_rescue_saved,
+        },
         "delta_with_verifier": {
             "overall_accuracy_delta": round(
                 stress_with_ver_metrics["overall_accuracy"] - stress_no_ver_metrics["overall_accuracy"], 4
@@ -555,12 +790,12 @@ def main() -> None:
         },
     }
     print(
-        f"  [Stress 50% Noise w/o Reranker] w/o Verifier: Acc={stress_no_ver_metrics['overall_accuracy']*100:.1f}%, "
-        f"Hal={stress_no_ver_metrics['hallucination_rate']*100:.1f}% -> "
-        f"+Verifier: Acc={stress_with_ver_metrics['overall_accuracy']*100:.1f}%, "
-        f"Hal={stress_with_ver_metrics['hallucination_rate']*100:.1f}%, "
-        f"Adopted={stress_with_ver_metrics['corrections_adopted']}/{stress_with_ver_metrics['self_corrections']}, "
-        f"Rescued={stress_with_ver_metrics['hallucinations_rescued']}",
+        f"  [High-Hal Stream n={nli_rescue_total}] Native(1x) Acc={stress_regime_eval['high_hallucination_native_stream']['native_1x_acc']*100:.1f}% "
+        f"Hal={stress_regime_eval['high_hallucination_native_stream']['native_1x_hal']*100:.1f}% | "
+        f"Blind-2x Acc={native_blind_metrics['overall_accuracy']*100:.1f}% Hal={native_blind_metrics['hallucination_rate']*100:.1f}% | "
+        f"NLI-Guided Acc={stress_regime_eval['high_hallucination_native_stream']['nli_guided_correction_acc']*100:.1f}% "
+        f"Hal={stress_regime_eval['high_hallucination_native_stream']['nli_guided_correction_hal']*100:.1f}% "
+        f"(Rescued={nli_rescue_saved})",
         flush=True,
     )
 
