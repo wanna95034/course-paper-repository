@@ -120,8 +120,8 @@ $$F_{\text{pareto}}(\boldsymbol{\theta}) = \text{Acc}_{\text{val}}(\boldsymbol{\
 ### 3.5 FastAPI 前后端实时消融系统实现
 
 系统采用清晰的前后端分离架构并在 `backend/app.py` 与 `frontend/` 中完整交付 [18]：
-- **FastAPI 异步后台（`backend/app.py`）**：启动生命周期内预加载统一知识图谱、GA 参数、路径分类器、LFCU 校准器、微调重排器与双头 NLI 校验器，对外提供 **6 组 `/api/*` 业务 REST 接口**（`/api/health`、`/api/presets`、`/api/qa/ask`、`/api/search/compare`、`/api/calibration/diagnose`、`/api/experiments/summary`）以及 **1 个 `/` 前端入口视图路由**。其中 `/api/qa/ask` 支持实时传参动态开关各模块并调节 0%/30%/50% 噪声比例。
-- **零 CDN 四视图前端（`frontend/`）**：内置“01 · 多跳推理与幻觉抑制工作台（含 ECharts 交互式多跳搜索树、双通道链接对照、重排滤噪卡片与逐句 NLI 核验标）”“02 · 六内核多跳搜索对比”“03 · 小样本特征校准诊断”与“04 · 全量实验看板与案例审计”四个页面，单条 `.\start.ps1` 命令即可跨机一键启动。
+- **FastAPI 异步后台与在线演示包严格隔离（`backend/app.py`）**：启动生命周期内预加载统一知识图谱、GA 参数、路径分类器、LFCU 校准器、微调重排器与双头 NLI 校验器，对外提供 **6 组 `/api/*` 业务 REST 接口**（`/api/health`、`/api/presets`、`/api/qa/ask`、`/api/search/compare`、`/api/calibration/diagnose`、`/api/experiments/summary`）以及 **1 个 `/` 前端入口视图路由**。其中 `/api/qa/ask` 支持实时传参动态开关各模块并调节 0%/30%/50% 噪声比例。为兼顾学术基准严谨性与交互问答广度，在线演示服务通过 `include_demo_corpus=True` 额外挂载一份含 28 篇经典 AI 基础文献（Transformer、BERT、RAG、LoRA、A\*、MCTS、分布校准等）的隔离证据包（`data/evidence/classic_ai_demo.jsonl`，独立缓存 `dense_index_demo.npz`）；而全部离线评测脚本默认保持 `include_demo_corpus=False`，确保与 3,000 篇评测语料 100% 物理隔离、零实验污染（并纳入自动化回归测试）。
+- **零 CDN 现代 AI 科研工作台前端（`frontend/`）**：采用左侧导航与本地历史回看栏 + 右侧主推理画布架构，支持浅色科研与深色实验室双主题一键切换（全部本地离线 ECharts 5 图表自动重绘适配）。内置四大交互视图：（1）**01 · 多跳推理与防幻觉工作台**，集成五阶段实时推理进度条（`LLM规划 → 分布校准 → 多跳搜索 → 对比重排 → NLI核验`）、一键**左右分屏消融对照模式**（并行对比无防护 Vanilla Dense RAG 与全链路 KGQA-Hybrid Full）、可按`全部 / 已保留 / 拦截噪声`筛选的置信度证据面板、支持全屏放大的 ECharts 力导向多跳搜索树、逐句 NLI 核验进度条及一键导出 Markdown 推理报告；（2）**02 · 七内核多跳搜索对比**；（3）**03 · 小样本特征校准诊断**；（4）**04 · 全量实验看板与案例审计**。单条 `.\start.ps1` 命令即可跨机一键启动。
 
 ---
 
@@ -231,9 +231,9 @@ $$F_{\text{pareto}}(\boldsymbol{\theta}) = \text{Acc}_{\text{val}}(\boldsymbol{\
 
 ![图 6  实验五：端到端自由问答基线对比与双头事实校验器收敛分析](../outputs/figures/fig6_freeform_and_verifier.png)
 
-如图 7 所示，FastAPI 后台与零 CDN 四视图前端已通过全量离线与全神经在线联调：6 组 `/api/*` 业务接口与 1 个 `/` 前端入口均稳定返回 `200 OK`；在多跳推理工作台实测预设问题“Federico Lebrón 的合作者在哪个机构工作？”时，Hybrid-A\* 仅扩展 2 个节点即精准定位目标机构（`Google (United States)` 与 `University of Southern California`），并同步渲染 ECharts 交互式多跳搜索树、双通道实体链接评分及符号验证路径证据卡。
+如图 7 所示，FastAPI 后台与升级后的零 CDN 现代科研工作台前端已通过全量离线与全神经在线联调（`LLM 在线 · 校准 就绪 · 重排 就绪 · NLI 就绪`，`3000+28 证据`）：6 组 `/api/*` 业务接口与 `/` 前端入口均稳定返回 `200 OK`；实测多跳预设问题“Federico Lebrón 的合作者在哪个机构工作？”时，顶部五阶段流水线同步点亮，Hybrid-A\* 仅扩展 2 个节点即精准定位目标机构（`Google (United States)` 与 `University of Southern California`），NLI 逐句事实核验综合得分达 `83.6%`，下方同步渲染交互式 ECharts 多跳搜索树与符号验证路径证据卡；针对“Transformer 的核心架构是什么？”（30% 噪声）与图外虚构陷阱题，系统亦可分别精准拦截 2 条干扰噪声（NLI 通过 `74.5%`）、支持一键左右分屏消融对照（Vanilla Dense RAG vs KGQA-Hybrid Full），或主动触发保守拒答 `ABSTAIN`。
 
-![图 7  KGQA-Hybrid FastAPI 前后端交互平台实测界面（多跳推理工作台与 ECharts 搜索树）](../outputs/figures/fig_ui_system.png)
+![图 7  KGQA-Hybrid 现代科研工作台全神经在线实测界面（五阶段流水线、NLI 逐句核验与 Hybrid-A* 搜索树）](../outputs/figures/fig_ui_system.png)
 
 ---
 
