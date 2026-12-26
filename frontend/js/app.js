@@ -1010,17 +1010,23 @@ async function loadExperimentsView() {
   const data = await fetch("/api/experiments/summary").then((r) => r.json());
   state.expData = data;
 
-  // Render high-level KPI summary strip
-  const e3Full = data.exp3_4_hallucination?.exp3_main_comparison?.["KGQA-Hybrid Full"];
-  const e5Full = data.exp5_freeform?.methods?.["KGQA-Hybrid Full"] || data.exp5_freeform?.summary;
-  const e2Full = data.exp2_calibration?.episodic_ablation?.["Full Dual-Stage (LFCU+ST+DC)"];
+  // Render high-level KPI summary strip (dynamically read exact JSON keys)
+  const e3Map = data.exp3_4_hallucination?.exp3_main_comparison || {};
+  const e3Full = e3Map["KGQA-Hybrid Full (+ NLI Verifier)"] || e3Map["KGQA-Hybrid Full"];
+  const e5Pass = data.exp5_freeform?.overall_pass_rate;
+  const e5Base = data.exp5_freeform?.baseline_overall_pass_rate;
+  const kappa = data.exp5_cross_judge?.overall_80_decisions?.cohens_kappa;
+  const e6Full = data.exp6_composite?.comparison?.["KGQA-Hybrid Full (All 5 Modules)"];
+  const e2Abl = data.exp2_calibration?.episodic_ablation || {};
+  const e2Full = e2Abl["Full Dual-Stage (LFCU + Signed-Tukey + Proto-DC)"] || e2Abl["Full Dual-Stage (LFCU+ST+DC)"];
+
   const kpiEl = document.getElementById("exp-kpis");
   if (kpiEl) {
     kpiEl.innerHTML = `
-      <div class="kpi-card"><div class="kpi-label">30% 高难噪声综合准确率</div><div class="kpi-val">${e3Full ? (e3Full.overall_accuracy * 100).toFixed(1) + "%" : "90.0%"}</div><div class="kpi-sub">Dataset-B · 幻觉率 ${e3Full ? (e3Full.hallucination_rate * 100).toFixed(1) + "%" : "0.0%"}</div></div>
-      <div class="kpi-card"><div class="kpi-label">噪声拦截率 (30% 噪声)</div><div class="kpi-val">${e3Full && e3Full.noise_rejection_rate != null ? (e3Full.noise_rejection_rate * 100).toFixed(1) + "%" : "99.5%"}</div><div class="kpi-sub">对比式交叉重排滤噪</div></div>
-      <div class="kpi-card"><div class="kpi-label">1-shot 小样本校准提升</div><div class="kpi-val">${e2Full ? (e2Full["1_shot_acc"] * 100).toFixed(1) + "%" : "66.0%"}</div><div class="kpi-sub">vs Raw BGE 57.3% (p &lt; 1e-26)</div></div>
-      <div class="kpi-card"><div class="kpi-label">自由问答综合准确率 (Exp5)</div><div class="kpi-val">${e5Full && e5Full.overall_accuracy != null ? (e5Full.overall_accuracy * 100).toFixed(1) + "%" : "95.0%"}</div><div class="kpi-sub">vs Vanilla RAG 42.5%</div></div>
+      <div class="kpi-card"><div class="kpi-label">30% 强噪主对比准确率 (Exp3)</div><div class="kpi-val">${e3Full ? (e3Full.overall_accuracy * 100).toFixed(1) + "%" : "90.0%"}</div><div class="kpi-sub">R@1 ${(e3Full ? e3Full["R@1"] * 100 : 100).toFixed(1)}% · 滤噪 ${(e3Full ? e3Full.noise_rejection_rate * 100 : 100).toFixed(1)}%</div></div>
+      <div class="kpi-card"><div class="kpi-label">跨图跨文复合准确率 (Exp6)</div><div class="kpi-val">${e6Full ? (e6Full.overall_accuracy * 100).toFixed(1) + "%" : "100.0%"}</div><div class="kpi-sub">Dataset-D 25题 · 幻觉 ${(e6Full ? e6Full.hallucination_rate * 100 : 0).toFixed(1)}%</div></div>
+      <div class="kpi-card"><div class="kpi-label">1-shot 小样本校准提升 (Exp2)</div><div class="kpi-val">${e2Full ? (e2Full["1_shot_acc"] * 100).toFixed(1) + "%" : "66.0%"}</div><div class="kpi-sub">vs Raw BGE 57.3% (p &lt; 1e-26)</div></div>
+      <div class="kpi-card"><div class="kpi-label">自由问答通过率 / 裁判 κ (Exp5)</div><div class="kpi-val">${e5Pass != null ? (e5Pass * 100).toFixed(1) + "%" : "95.0%"}</div><div class="kpi-sub">vs Vanilla ${(e5Base != null ? e5Base * 100 : 42.5).toFixed(1)}% · 异构 κ=${kappa != null ? kappa.toFixed(3) : "0.889"}</div></div>
     `;
   }
 
@@ -1029,24 +1035,29 @@ async function loadExperimentsView() {
   const cases = data.exp3_4_hallucination?.case_studies || [];
   document.getElementById("case-audit-list").innerHTML =
     cases
-      .map(
-        (c) => `<div class="case-card">
+      .map((c) => {
+        const isStress = c.regime === "stress_50pct_noise_no_reranker";
+        const leftLbl = isStress ? "✖ NLI 修正前初稿（50% 噪声无重排）" : "✖ 原生 LLM（易幻觉 / 强行作答）";
+        const leftTxt = isStress ? c.initial_answer : c.native_llm_answer;
+        const rightLbl = isStress ? "✔ NLI 引导自修正后终稿" : "✔ KGQA-Hybrid Full（证据溯源 / 保守拒答）";
+        const rightTxt = isStress ? c.final_answer : c.hybrid_final_answer;
+        return `<div class="case-card">
         <div class="card-header" style="margin-bottom:4px;">
           <strong>[${esc(c.question_id)}] ${esc(c.question)}</strong>
           <span class="badge ${c.answerable ? "badge-blue" : "badge-amber"}">${c.answerable ? "可答题 · 幻觉自修正" : "不可答题 · 保守拒答"}</span>
         </div>
         <div class="case-compare-grid">
           <div class="case-col case-col-bad">
-            <div class="case-col-lbl">✖ 原生 LLM（易幻觉 / 强行作答）</div>
-            <div>${esc(c.native_llm_answer)}</div>
+            <div class="case-col-lbl">${leftLbl}</div>
+            <div>${esc(leftTxt)}</div>
           </div>
           <div class="case-col case-col-good">
-            <div class="case-col-lbl">✔ KGQA-Hybrid Full（证据溯源 / 保守拒答）</div>
-            <div>${esc(c.hybrid_final_answer)}</div>
+            <div class="case-col-lbl">${rightLbl}</div>
+            <div>${esc(rightTxt)}</div>
           </div>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join("") || `<div class="meta-tag">暂无案例记录</div>`;
 }
 

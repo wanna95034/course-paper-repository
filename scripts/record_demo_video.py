@@ -267,7 +267,7 @@ def record_live_demo() -> tuple[list[tuple[Path, float]], float]:
         smooth_scroll(page, 0, steps=4, total_ms=200)
         page.wait_for_timeout(3000)
 
-        set_caption(page, "⑦ 全量实验看板（90.0% 准确率 / 0.0% 幻觉率 / 99.5% 滤噪率）· 开源：github.com/wanna95034/course-paper-repository")
+        set_caption(page, "⑦ 全量实验看板（滤噪 100% / 复合评测 100% / 异构裁判 κ=0.889）· 开源：github.com/wanna95034/course-paper-repository")
         smooth_click(page, '.tab-btn[data-tab="experiments"]')
         page.wait_for_function(
             "() => document.getElementById('exp-kpis').innerHTML.includes('%')",
