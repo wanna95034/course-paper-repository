@@ -2,6 +2,11 @@
 
 本项目为 2026 秋学期《人工智能》期末课程论文（主线 A · 方法型）的完整开源实现、实验复现工程与 FastAPI 前后端交互系统。
 
+## 实时运行演示视频（DEMO）
+
+- **演示视频路径（仓库根目录）**：[`KGQA-Hybrid_实时运行演示DEMO.mp4`](./KGQA-Hybrid_实时运行演示DEMO.mp4)（50 秒、1080p / 30fps、1:1 实时实录，未加速）
+- **演示内容**：实时展示现代科研工作台全神经在线多跳问答（5 阶段流水线、证据重排滤噪、温度标定 NLI 逐句事实验证、交互式多跳搜索树）、一键左右分屏消融对照（Vanilla Dense RAG vs KGQA-Hybrid Full）以及 6 组完整实验看板与案例审计。
+
 ## 核心研究架构
 
 针对开放学术知识图谱多跳推理中存在的**状态空间分支爆炸、GA 启发适应度饱和、长尾实体/路径小样本特征分布漂移、外部证据噪声干扰及大模型生成幻觉**五大痛点，构建五层协同闭环：
@@ -93,6 +98,12 @@ USE_HUB_KERNELS=NO
 # 实验五：40 题端到端自由问答与人工核验表导出
 .\.venv\Scripts\python.exe scripts\run_freeform_eval.py
 
+# 实验五扩展：非 DeepSeek 异构独立裁判交叉一致性审计（Cohen's kappa，零 API 费用）
+.\.venv\Scripts\python.exe scripts\run_cross_judge_audit.py
+
+# 实验六：Dataset-D 跨图谱两跳引用 + 多文档综合 + 虚假前提/缺失条件复合评测（需 DEEPSEEK_API_KEY）
+.\.venv\Scripts\python.exe scripts\run_composite_exp.py
+
 # 生成全部 300-DPI 论文学术图（PNG + SVG）
 .\.venv\Scripts\python.exe scripts\plot_all_figures.py
 
@@ -104,7 +115,8 @@ USE_HUB_KERNELS=NO
 
 ## 目录结构
 
-- `data/`：自包含统一学术知识图谱（10,597 实体 / 57,597 三元组 / 3,000 论文证据）与三大防泄露评测基准（Dataset-A / B / C）
+- `KGQA-Hybrid_实时运行演示DEMO.mp4`：≤ 1 分钟 1:1 实时运行演示视频（1080p / 50 秒，位于仓库根目录）
+- `data/`：自包含统一学术知识图谱（10,597 实体 / 57,597 三元组 / 3,000 论文证据 + 28 篇在线经典 AI 扩展包）与四大防泄露评测基准（Dataset-A / B / C / D）
 - `src/kgqa_hybrid/`：五大核心算法模块与统一推理管道
 - `backend/`：FastAPI 异步 REST 后台服务
 - `frontend/`：零 CDN 独立交互式 Web 前端（HTML/CSS/JS + 本地 ECharts）
